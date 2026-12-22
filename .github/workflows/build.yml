@@ -11,22 +11,27 @@ jobs:
         with: { java-version: '25', distribution: 'microsoft' }
       - run: ./gradlew build
       - uses: actions/upload-artifact@v7
-        with: { name: jar, path: build/libs/ }
+        with: { name: jar, path: "**/build/libs/*.jar" }
       - name: client game test
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libvulkan1 mesa-utils >/dev/null
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" glxinfo -B || true
-          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest --no-parallel
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: screenshots, path: build/run/clientGameTest/screenshots/, if-no-files-found: ignore }
+        with: { name: screenshots, path: "**/build/run/clientGameTest/screenshots/", if-no-files-found: ignore }
       - name: publish jar to Releases
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          v=v$(sed -n 's/^version=//p' gradle.properties)
-          jars=$(ls build/libs/*.jar | grep -v -- -sources)
-          gh release view "$v" >/dev/null 2>&1 && gh release upload "$v" $jars --clobber \
-            || gh release create "$v" $jars --target "$GITHUB_SHA" --title "$v" --notes "Built from $GITHUB_SHA"
+          publish() {
+            tag=$1; shift
+            gh release view "$tag" >/dev/null 2>&1 && gh release upload "$tag" "$@" --clobber \
+              || gh release create "$tag" "$@" --target "$GITHUB_SHA" --title "$tag" --notes "Built from $GITHUB_SHA"
+          }
+          lib=$(sed -n 's/^version=//p' gradle.properties)
+          mod=$(sed -n 's/^version = "\(.*\)"/\1/p' undertow/build.gradle)
+          publish "v$lib" "build/libs/linkerseelib-$lib.jar"
+          publish "undertow-v$mod" "undertow/build/libs/undertow-$mod.jar" "build/libs/linkerseelib-$lib.jar"

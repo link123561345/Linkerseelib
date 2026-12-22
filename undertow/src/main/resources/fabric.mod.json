@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "undertow",
+  "version": "${version}",
+  "name": "Undertow",
+  "description": "Hunger, drowning and fear change how the world looks. No HUD.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.linkersee.undertow.Undertow"] },
+  "depends": { "minecraft": "~26.3", "linkerseelib": ">=0.1.0", "fabric-api": "*" }
+}
