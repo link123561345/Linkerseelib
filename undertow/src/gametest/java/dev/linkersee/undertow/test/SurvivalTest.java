@@ -24,7 +24,7 @@ public class SurvivalTest implements FabricClientGameTest {
             world.getServer().runCommand("execute at @a run summon minecraft:tnt ~5 ~1 ~ {fuse:10}");
             context.waitFor(client -> heard.contains("undertow:blast"), 200);
             world.getServer().runCommand("effect clear @a");
-            world.getServer().runCommand("damage @a 15");
+            world.getServer().runCommand("damage @p 15");
             context.waitFor(client -> applied(client, "red_") && heard.contains("undertow:faint"), 200);
             context.takeScreenshot("injured");
             world.getServer().runCommand("effect give @a minecraft:instant_health 1 4 true");
