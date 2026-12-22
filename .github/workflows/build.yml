@@ -11,7 +11,10 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: jar, path: build/libs/ }
       - name: client game test
-        run: xvfb-run -a ./gradlew runClientGameTest
+        timeout-minutes: 12
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libgl1-mesa-dri libglx-mesa0 >/dev/null
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: screenshots, path: build/run/clientGameTest/screenshots/, if-no-files-found: ignore }
