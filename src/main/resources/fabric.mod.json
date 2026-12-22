@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "linkerseelib",
+  "version": "${version}",
+  "name": "Linkerseelib",
+  "description": "Client-side building blocks for state-driven atmosphere effects.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.linkersee.lib.Linkerseelib"] },
+  "mixins": ["linkerseelib.mixins.json"],
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}

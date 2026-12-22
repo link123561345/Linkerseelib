@@ -1,0 +1,89 @@
+package dev.linkersee.lib;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.warden.Warden;
+
+public final class Linkerseelib implements ClientModInitializer {
+    private static final float TICK = 0.05f;
+    private static final float WARDEN_RANGE = 24;
+    private static final float CAVE_MEMORY_SECONDS = 6;
+
+    private static final List<Effect> EFFECTS = new ArrayList<>();
+    private static final Mixer MIXER = new Mixer();
+    private static final float[] SCALES = new float[Channel.values().length];
+    private static Config config = new Config();
+    private static float caveSound;
+    private static boolean listening;
+
+    public static void register(Effect effect) {
+        EFFECTS.add(effect);
+    }
+
+    public static Mixer mixer() {
+        return MIXER;
+    }
+
+    @Override
+    public void onInitializeClient() {
+        config = Config.load(FabricLoader.getInstance().getConfigDir().resolve("linkerseelib.json"));
+        ClientTickEvents.END_CLIENT_TICK.register(Linkerseelib::tick);
+    }
+
+    private static void tick(Minecraft client) {
+        // The sound manager does not exist yet during mod initialization.
+        if (!listening) {
+            client.getSoundManager().addListener((sound, events, range) -> heard(sound));
+            listening = true;
+        }
+        LocalPlayer player = client.player;
+        if (!config.enabled || player == null || player.isCreative() || player.isSpectator()) {
+            MIXER.clear();
+            caveSound = 0;
+            return;
+        }
+        if (client.isPaused()) return;
+
+        Signals signals = new Signals(
+                1 - player.getFoodData().getFoodLevel() / 20f,
+                Math.clamp(1 - player.getAirSupply() / (float) player.getMaxAirSupply(), 0, 1),
+                Math.clamp(1 - player.getHealth() / player.getMaxHealth(), 0, 1),
+                wardenProximity(client, player),
+                caveSound);
+        caveSound = Math.max(0, caveSound - TICK / CAVE_MEMORY_SECONDS);
+
+        for (Effect effect : EFFECTS) effect.tick(signals, MIXER, TICK);
+
+        float distortion = client.options.screenEffectScale().get().floatValue();
+        for (Channel c : Channel.values()) {
+            float vanilla = switch (c) {
+                case FOCUS, SHAKE -> distortion;
+                case FOV_NARROWING -> client.options.fovEffectScale().get().floatValue();
+                default -> 1;
+            };
+            SCALES[c.ordinal()] = config.intensity(c) * vanilla;
+        }
+        MIXER.commit(SCALES);
+    }
+
+    private static void heard(SoundInstance sound) {
+        if (sound.getIdentifier().getPath().equals("ambient.cave")) caveSound = 1;
+    }
+
+    private static float wardenProximity(Minecraft client, LocalPlayer player) {
+        float nearest = 0;
+        for (Entity entity : client.level.entitiesForRendering()) {
+            if (entity instanceof Warden) {
+                nearest = Math.max(nearest, 1 - entity.distanceTo(player) / WARDEN_RANGE);
+            }
+        }
+        return nearest;
+    }
+}
