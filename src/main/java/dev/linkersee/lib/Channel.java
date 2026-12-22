@@ -6,7 +6,8 @@ public enum Channel {
     FOCUS(1.0f),
     FOV_NARROWING(0.25f),
     SHAKE(0.6f),
-    LIGHT_FLICKER(0.5f);
+    LIGHT_FLICKER(0.5f),
+    REDNESS(1.0f);
 
     public final float cap;
 

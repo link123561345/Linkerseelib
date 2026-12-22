@@ -18,17 +18,19 @@ layout(std140) uniform FocusConfig {
 // Blur and chromatic aberration that grow towards the edges; the centre stays sharp.
 void main() {
     vec2 offset = texCoord - 0.5;
-    float edge = smoothstep(0.18, 0.7, length(offset)) * Strength;
+    float edge = smoothstep(0.08, 0.62, length(offset)) * Strength;
     vec2 shift = offset * edge * 0.012;
-    vec2 blur = edge * 5.0 / InSize;
+    // A little blur reaches the centre too, as when eyes lose focus.
+    vec2 blur = (edge * 13.0 + Strength * 2.0) / InSize;
 
     vec3 color = vec3(0.0);
-    for (int i = 0; i < 8; i++) {
-        float angle = float(i) * 0.7853982;
-        vec2 at = texCoord + vec2(cos(angle), sin(angle)) * blur;
+    for (int i = 0; i < 16; i++) {
+        float angle = float(i) * 0.3926991;
+        float ring = (i % 2 == 0) ? 1.0 : 0.5;
+        vec2 at = texCoord + vec2(cos(angle), sin(angle)) * blur * ring;
         color.r += texture(InSampler, at + shift).r;
         color.g += texture(InSampler, at).g;
         color.b += texture(InSampler, at - shift).b;
     }
-    fragColor = vec4(color / 8.0 * (1.0 - edge * 0.25), 1.0);
+    fragColor = vec4(color / 16.0 * (1.0 - edge * 0.25), 1.0);
 }

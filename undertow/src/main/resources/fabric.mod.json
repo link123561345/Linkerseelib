@@ -7,5 +7,5 @@
   "license": "MIT",
   "environment": "client",
   "entrypoints": { "client": ["dev.linkersee.undertow.Undertow"] },
-  "depends": { "minecraft": "~26.3", "linkerseelib": ">=0.1.0", "fabric-api": "*" }
+  "depends": { "minecraft": "~26.3", "linkerseelib": ">=0.2.0", "fabric-api": "*" }
 }

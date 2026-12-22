@@ -1,0 +1,4 @@
+{
+  "blast": { "sounds": ["undertow:blast"] },
+  "faint": { "sounds": ["undertow:faint"] }
+}

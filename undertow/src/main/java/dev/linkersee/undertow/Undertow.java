@@ -13,8 +13,8 @@ public final class Undertow implements ClientModInitializer {
     private final Envelope air = new Envelope(0.8f, 0, 1.5f);
     private final Envelope fear = new Envelope(0.15f, 0.4f, 1.2f);
     private Tuning tuning;
-    private float lastAirLoss;
-    private float breathPhase;
+    private final Envelope hurt = new Envelope(0.4f, 0, 2);
+    private float blastCooldown;
 
     @Override
     public void onInitializeClient() {
@@ -22,6 +22,8 @@ public final class Undertow implements ClientModInitializer {
         Linkerseelib.register(this::hunger);
         Linkerseelib.register(this::drowning);
         Linkerseelib.register(this::fear);
+        Linkerseelib.register(this::injury);
+        Linkerseelib.register(this::blast);
     }
 
     private void hunger(Signals signals, Mixer mixer, float dt) {
@@ -33,20 +35,24 @@ public final class Undertow implements ClientModInitializer {
     }
 
     private void drowning(Signals signals, Mixer mixer, float dt) {
-        boolean recovering = signals.airLoss() < lastAirLoss || signals.airLoss() == 0;
-        lastAirLoss = signals.airLoss();
         float level = air.update(ramp(signals.airLoss(), tuning.airStart, 1), dt);
-        if (level == 0) {
-            breathPhase = 0;
-            return;
-        }
-        if (recovering) {
-            // Two or three uneven breaths while vision comes back.
-            breathPhase += dt * (4 + 2 * level);
-            level *= 0.7f + 0.3f * (float) Math.cos(breathPhase);
-        }
         mixer.request(Channel.FOCUS, level);
         mixer.request(Channel.FOV_NARROWING, level * tuning.airNarrowing);
+    }
+
+    private void injury(Signals signals, Mixer mixer, float dt) {
+        float level = hurt.update(ramp(signals.injury(), tuning.injuryStart, tuning.injuryFull), dt);
+        mixer.request(Channel.REDNESS, level);
+        if (level > 0) Ringing.sustain(level * tuning.lowHealthVolume);
+    }
+
+    private void blast(Signals signals, Mixer mixer, float dt) {
+        if (signals.blast() > 0 && blastCooldown <= 0) {
+            Ringing.blast(tuning.blastVolume * (0.4f + 0.6f * signals.blast()));
+            // A chain of TNT must not stack into one loud tone.
+            blastCooldown = 2;
+        }
+        blastCooldown -= dt;
     }
 
     private void fear(Signals signals, Mixer mixer, float dt) {

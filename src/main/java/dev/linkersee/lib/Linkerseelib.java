@@ -15,12 +15,14 @@ public final class Linkerseelib implements ClientModInitializer {
     private static final float TICK = 0.05f;
     private static final float WARDEN_RANGE = 24;
     private static final float CAVE_MEMORY_SECONDS = 6;
+    private static final double BLAST_RANGE = 20;
 
     private static final List<Effect> EFFECTS = new ArrayList<>();
     private static final Mixer MIXER = new Mixer();
     private static final float[] SCALES = new float[Channel.values().length];
     private static Config config = new Config();
     private static float caveSound;
+    private static float blast;
     private static boolean listening;
 
     public static void register(Effect effect) {
@@ -47,6 +49,7 @@ public final class Linkerseelib implements ClientModInitializer {
         if (!config.enabled || player == null || player.isCreative() || player.isSpectator()) {
             MIXER.clear();
             caveSound = 0;
+            blast = 0;
             return;
         }
         if (client.isPaused()) return;
@@ -56,7 +59,9 @@ public final class Linkerseelib implements ClientModInitializer {
                 Math.clamp(1 - player.getAirSupply() / (float) player.getMaxAirSupply(), 0, 1),
                 Math.clamp(1 - player.getHealth() / player.getMaxHealth(), 0, 1),
                 wardenProximity(client, player),
-                caveSound);
+                caveSound,
+                blast);
+        blast = 0;
         caveSound = Math.max(0, caveSound - TICK / CAVE_MEMORY_SECONDS);
 
         for (Effect effect : EFFECTS) effect.tick(signals, MIXER, TICK);
@@ -74,7 +79,13 @@ public final class Linkerseelib implements ClientModInitializer {
     }
 
     private static void heard(SoundInstance sound) {
-        if (sound.getIdentifier().getPath().equals("ambient.cave")) caveSound = 1;
+        String path = sound.getIdentifier().getPath();
+        if (path.equals("ambient.cave")) caveSound = 1;
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (path.equals("entity.generic.explode") && player != null) {
+            double distance = Math.sqrt(player.distanceToSqr(sound.getX(), sound.getY(), sound.getZ()));
+            blast = Math.max(blast, (float) (1 - distance / BLAST_RANGE));
+        }
     }
 
     private static float wardenProximity(Minecraft client, LocalPlayer player) {
