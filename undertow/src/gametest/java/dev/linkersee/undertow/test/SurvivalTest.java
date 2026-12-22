@@ -25,7 +25,11 @@ public class SurvivalTest implements FabricClientGameTest {
             context.waitFor(client -> heard.contains("undertow:blast"), 200);
             world.getServer().runCommand("effect clear @a");
             world.getServer().runCommand("damage @p 15");
-            context.waitFor(client -> applied(client, "red_") && heard.contains("undertow:faint"), 200);
+            context.waitTicks(10);
+            System.out.println("after damage: " + context.computeOnClient(client -> client.player.getHealth()
+                    + " " + client.gameRenderer.getAppliedPostEffects() + " " + heard));
+            context.waitFor(client -> applied(client, "red_"), 200);
+            context.waitFor(client -> heard.contains("undertow:faint"), 200);
             context.takeScreenshot("injured");
             world.getServer().runCommand("effect give @a minecraft:instant_health 1 4 true");
             world.getServer().runCommand("effect give @a minecraft:hunger 60 255 true");
