@@ -14,6 +14,7 @@ jobs:
         with: { name: jar, path: "**/build/libs/*.jar" }
       - name: client game test
         timeout-minutes: 12
+        env: { ALSOFT_DRIVERS: "null" }
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libvulkan1 mesa-utils >/dev/null
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" glxinfo -B || true
