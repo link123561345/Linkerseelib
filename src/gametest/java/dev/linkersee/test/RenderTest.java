@@ -25,7 +25,7 @@ public class RenderTest implements FabricClientGameTest {
             context.takeScreenshot("on");
             context.waitFor(client -> {
                 var applied = client.gameRenderer.getAppliedPostEffects();
-                return applied.stream().filter(id -> id.getNamespace().equals("linkerseelib")).count() == 3;
+                return applied.stream().filter(id -> id.getNamespace().equals("linkerseelib")).count() == 6;
             });
         }
     }

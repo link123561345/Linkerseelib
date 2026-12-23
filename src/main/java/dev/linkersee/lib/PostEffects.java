@@ -10,28 +10,29 @@ import net.minecraft.resources.Identifier;
  */
 public final class PostEffects {
     private static final int LEVELS = 16;
-    private static final Identifier[] GRADE = levels("grade");
-    private static final Identifier[] RED = levels("red");
-    private static final Identifier[] FOCUS = levels("focus");
+    // Applied in this order: color first, blur last.
+    private static final Channel[] CHANNELS = {
+            Channel.DESATURATION, Channel.REDNESS, Channel.PULSE, Channel.NOISE, Channel.VHS, Channel.FOCUS};
+    private static final Identifier[][] IDS = {
+            levels("grade"), levels("red"), levels("pulse"), levels("noise"), levels("vhs"), levels("focus")};
 
     private static List<Identifier> source;
     private static List<Identifier> combined;
-    private static int key;
+    private static long key;
 
     public static List<Identifier> append(List<Identifier> vanilla) {
-        int grade = level(Channel.DESATURATION);
-        int focus = level(Channel.FOCUS);
-        int red = level(Channel.REDNESS);
-        if (grade == 0 && focus == 0 && red == 0) return vanilla;
+        long next = 0;
+        for (Channel channel : CHANNELS) next = next * (LEVELS + 1) + level(channel);
+        if (next == 0) return vanilla;
 
-        int next = (grade * (LEVELS + 1) + red) * (LEVELS + 1) + focus;
         if (next != key || !vanilla.equals(source)) {
             key = next;
             source = List.copyOf(vanilla);
             combined = new ArrayList<>(vanilla);
-            if (grade > 0) combined.add(GRADE[grade - 1]);
-            if (red > 0) combined.add(RED[red - 1]);
-            if (focus > 0) combined.add(FOCUS[focus - 1]);
+            for (int i = 0; i < CHANNELS.length; i++) {
+                int level = level(CHANNELS[i]);
+                if (level > 0) combined.add(IDS[i][level - 1]);
+            }
         }
         return combined;
     }

@@ -1,4 +1,62 @@
 {
-  "blast": { "sounds": ["undertow:blast"] },
-  "faint": { "sounds": ["undertow:faint"] }
+  "arrow_hit": {
+    "sounds": [
+      "undertow:arrow_hit"
+    ]
+  },
+  "blast_far": {
+    "sounds": [
+      "undertow:blast_far"
+    ]
+  },
+  "blast_far_echo": {
+    "sounds": [
+      "undertow:blast_far_echo"
+    ]
+  },
+  "blast_mid": {
+    "sounds": [
+      "undertow:blast_mid"
+    ]
+  },
+  "blast_mid_echo": {
+    "sounds": [
+      "undertow:blast_mid_echo"
+    ]
+  },
+  "blast_near": {
+    "sounds": [
+      "undertow:blast_near"
+    ]
+  },
+  "blast_near_echo": {
+    "sounds": [
+      "undertow:blast_near_echo"
+    ]
+  },
+  "choke": {
+    "sounds": [
+      "undertow:choke"
+    ]
+  },
+  "faint": {
+    "sounds": [
+      "undertow:faint"
+    ]
+  },
+  "hiss": {
+    "sounds": [
+      "undertow:hiss"
+    ]
+  },
+  "splat_egg": {
+    "sounds": [
+      "undertow:splat_egg"
+    ]
+  },
+  "splat_snow": {
+    "sounds": [
+      "undertow:splat_snow"
+    ]
+  }
 }

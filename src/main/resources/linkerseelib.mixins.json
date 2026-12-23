@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.linkersee.lib.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["CameraMixin", "GameRendererMixin", "LightmapMixin"],
+  "client": ["CameraMixin", "GameRendererMixin", "LightmapMixin", "SoundEngineMixin"],
   "injectors": { "defaultRequire": 1 }
 }

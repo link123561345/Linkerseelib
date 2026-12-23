@@ -15,7 +15,7 @@ public final class Linkerseelib implements ClientModInitializer {
     private static final float TICK = 0.05f;
     private static final float WARDEN_RANGE = 24;
     private static final float CAVE_MEMORY_SECONDS = 6;
-    private static final double BLAST_RANGE = 20;
+    private static final double BLAST_RANGE = 48;
 
     private static final List<Effect> EFFECTS = new ArrayList<>();
     private static final Mixer MIXER = new Mixer();

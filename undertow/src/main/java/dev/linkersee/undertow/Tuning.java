@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 /** Thresholds are signal values (0..1) where an effect starts and where it peaks. */
 final class Tuning {
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;
     // Zero when absent from the file, which marks it as written by an older release.
     int version;
     float hungerStart = 0.3f;
@@ -22,7 +22,12 @@ final class Tuning {
     float injuryStart = 0.6f;
     float injuryFull = 0.85f;
     float lowHealthVolume = 0.25f;
-    float blastVolume = 0.35f;
+    float blastVolume = 0.5f;
+    float hitVolume = 0.6f;
+    float chokeVolume = 0.3f;
+    float drowningMuffle = 0.7f;
+    float beatStrength = 0.6f;
+    float tapeStrength = 0.75f;
 
     static Tuning load(Path file) {
         var gson = new GsonBuilder().setPrettyPrinting().create();
