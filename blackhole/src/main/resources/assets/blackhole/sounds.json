@@ -1,1 +1,6 @@
-{ "hum": { "sounds": ["blackhole:hum"] }, "burst": { "sounds": ["blackhole:burst"] } }
+{
+  "spawn": { "sounds": ["blackhole:spawn"] },
+  "loop": { "sounds": ["blackhole:loop"] },
+  "collapse": { "sounds": ["blackhole:collapse"] },
+  "burst": { "sounds": ["blackhole:burst"] }
+}

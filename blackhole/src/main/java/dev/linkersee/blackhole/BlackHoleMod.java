@@ -10,20 +10,19 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 
 public final class BlackHoleMod implements ModInitializer {
     private static final int MAX_ACTIVE = 4;
-    private final List<Active> active = new ArrayList<>();
-
-    private record Active(ServerLevel level, BlackHole hole) {
-    }
+    private final List<BlackHole> active = new ArrayList<>();
+    private int nextId;
 
     @Override
     public void onInitialize() {
+        PayloadTypeRegistry.clientboundPlay().register(HoleSync.TYPE, HoleSync.CODEC);
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(
                 Commands.literal("blackhole")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -41,9 +40,9 @@ public final class BlackHoleMod implements ModInitializer {
                             return 1;
                         }))));
         ServerTickEvents.END_LEVEL_TICK.register(level ->
-                active.removeIf(a -> a.level == level && !a.hole.tick()));
-        // The display entities would otherwise be saved with the world.
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> clear());
+                active.removeIf(hole -> hole.level == level && !hole.tick()));
+        // A hole belongs to one session of one world.
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> active.clear());
     }
 
     private static float radius(CommandContext<CommandSourceStack> context) {
@@ -62,12 +61,12 @@ public final class BlackHoleMod implements ModInitializer {
         }
         // Spawned at the command position, lifted so the disk clears the ground.
         var centre = source.getPosition().add(0, radius * 2, 0);
-        active.add(new Active(source.getLevel(), new BlackHole(source.getLevel(), centre, radius, seconds * 20, blocks)));
+        active.add(new BlackHole(++nextId, source.getLevel(), centre, radius, seconds * 20, blocks));
         return 1;
     }
 
     private void clear() {
-        active.forEach(a -> a.hole.remove());
+        active.forEach(BlackHole::remove);
         active.clear();
     }
 }

@@ -2,6 +2,7 @@
   "required": true,
   "package": "dev.linkersee.blackhole.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["BlockDisplayAccess", "DisplayAccess", "EntityAccess"],
+  "mixins": ["EntityAccess"],
+  "client": ["GameRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

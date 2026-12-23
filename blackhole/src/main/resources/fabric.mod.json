@@ -3,7 +3,7 @@
   "id": "blackhole",
   "version": "${version}",
   "name": "Black Hole",
-  "description": "/blackhole spawn: a blocky black hole that pulls, collapses and bursts.",
+  "description": "/blackhole spawn: a black hole that bends light, pulls, collapses and bursts.",
   "license": "MIT",
   "environment": "*",
   "entrypoints": { "main": ["dev.linkersee.blackhole.BlackHoleMod"], "client": ["dev.linkersee.blackhole.BlackHoleClient"] },
