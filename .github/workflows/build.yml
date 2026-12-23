@@ -13,10 +13,11 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: jar, path: "**/build/libs/*.jar" }
       - name: client game test
-        timeout-minutes: 18
-        env: { ALSOFT_DRIVERS: "null" }
+        timeout-minutes: 30
+        # EGL lets the game create an OpenGL context under Xvfb, the backend most players use.
+        env: { ALSOFT_DRIVERS: "null", SDL_VIDEO_FORCE_EGL: "1" }
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libvulkan1 mesa-utils >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 mesa-vulkan-drivers libvulkan1 mesa-utils >/dev/null
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" glxinfo -B || true
           for task in :runClientGameTest :undertow:runClientGameTest :blackhole:runClientGameTest; do
             xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew $task

@@ -317,8 +317,10 @@ void main() {
     float through = 1.0;
     vec3 bentDir = dir;
     float bentAt = -1.0;
+    Hole holes[4];
     for (int i = 0; i < count; i++) {
-        trace(hole(i), origin, dir, sceneDist, light, through, bentDir, bentAt);
+        holes[i] = hole(i);
+        trace(holes[i], origin, dir, sceneDist, light, through, bentDir, bentAt);
     }
 
     vec2 uv = texCoord;
@@ -337,8 +339,8 @@ void main() {
     }
     float dim = 1.0;
     for (int i = 0; i < count; i++) {
-        blast(hole(i), viewProjection, origin, dir, sceneDist, size.x / size.y, light, uv);
-        dim *= darkness(hole(i), origin, dir, sceneDist);
+        blast(holes[i], viewProjection, origin, dir, sceneDist, size.x / size.y, light, uv);
+        dim *= darkness(holes[i], origin, dir, sceneDist);
     }
 
     // The shock wave has moved uv by now; the lens moves it too.
