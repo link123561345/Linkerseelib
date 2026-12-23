@@ -28,12 +28,12 @@ public class HoleTest implements FabricClientGameTest {
             shot(context, 30, "03_opening");
             shot(context, 55, "04_forming");
             shot(context, 100, "05_stable");
-            server.runCommand("execute as @p at @s run tp @s ~ ~ ~8 0 -3");
+            server.runCommand("execute as @p at @s run tp @s ~ ~1.3 ~7 0 0");
             shot(context, 130, "06_close");
-            server.runCommand("execute as @p at @s run tp @s ~ ~7 ~-2 0 30");
+            server.runCommand("execute as @p at @s run tp @s ~ ~6 ~-2 0 30");
             shot(context, 160, "07_above");
             server.runCommand("time set 18000");
-            server.runCommand("execute as @p at @s run tp @s ~9 ~-7 ~-4 40 -3");
+            server.runCommand("execute as @p at @s run tp @s ~9 ~-7.3 ~-3 40 0");
             shot(context, 200, "08_night_side");
             server.runCommand("execute as @p at @s run tp @s ~-9 ~ ~-2 0 -3");
             shot(context, 240, "09_night");

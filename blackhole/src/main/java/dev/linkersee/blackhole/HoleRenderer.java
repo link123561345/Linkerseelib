@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * Draws the holes with one post chain over the finished world. Post chain uniforms cannot change at run time,
@@ -24,9 +25,9 @@ public final class HoleRenderer {
 
     private static final Identifier CHAIN = Identifier.fromNamespaceAndPath("blackhole", "hole");
     private static final Identifier DATA = Identifier.fromNamespaceAndPath("blackhole", "textures/effect/data.png");
-    private static final int WIDTH = 96;
+    private static final int WIDTH = 112;
     private static final int HOLES_AT = 36;
-    private static final int PER_HOLE = 14;
+    private static final int PER_HOLE = 17;
     private static final int MAX_HOLES = 4;
 
     private static final float[] VALUES = new float[WIDTH];
@@ -67,6 +68,8 @@ public final class HoleRenderer {
             int base = HOLES_AT + i * PER_HOLE;
             put(base, (float) at.x, (float) at.y, (float) at.z, look.horizon(), look.outer(), look.brightness(),
                     look.heat(), look.spin(), look.jet(), look.flare(), look.wave(), look.burst(), hole.radius, hole.seed);
+            Vector3f normal = diskNormal(at);
+            put(base + 14, normal.x, normal.y, normal.z);
 
             float near = 1 - (float) Math.min(1, at.length() / (hole.radius * 30));
             float since = (hole.age + partial) / 20 - HoleView.IGNITION;
@@ -86,6 +89,24 @@ public final class HoleRenderer {
 
         PostChain chain = minecraft.getShaderManager().getPostChain(CHAIN, LevelTargetBundle.MAIN_TARGETS);
         if (chain != null) chain.process(renderer.mainRenderTarget(), pool);
+    }
+
+    /**
+     * The disk leans towards the viewer so that it is always seen from slightly above, which is the view where
+     * light from its far side arches over the shadow. High up, it is left level.
+     */
+    private static Vector3f diskNormal(Vec3 fromCamera) {
+        Vec3 back = fromCamera.scale(-1).normalize();
+        double elevation = Math.asin(Math.clamp(back.y, -1, 1));
+        double knee = Math.toRadians(14);
+        double seen = (elevation + Math.sqrt(elevation * elevation + knee * knee)) / 2;
+        double tilt = Math.min(seen - elevation, Math.toRadians(24));
+        double flat = Math.sqrt(back.x * back.x + back.z * back.z);
+        double x = flat < 1.0e-4 ? 0 : back.x / flat;
+        double z = flat < 1.0e-4 ? 1 : back.z / flat;
+        var normal = new Vector3f((float) (x * Math.sin(tilt)), (float) Math.cos(tilt), (float) (z * Math.sin(tilt)));
+        // A slight roll keeps the picture from looking ruled.
+        return normal.rotateAxis(0.09f, (float) back.x, (float) back.y, (float) back.z);
     }
 
     private static void put(int at, float... values) {

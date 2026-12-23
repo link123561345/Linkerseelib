@@ -11,16 +11,16 @@ uniform sampler2D DataSampler;
 layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
 
-const vec3 NORMAL = normalize(vec3(0.14, 1.0, 0.09));
 const float INNER = 2.25;
 const float WIND = 14.0;
 const float FAR = 1.0e7;
 const int HOLES_AT = 36;
-const int PER_HOLE = 14;
+const int PER_HOLE = 17;
 
 struct Hole {
     vec3 centre;
     float rs, outer, bright, heat, spin, jet, flare, wave, burst, radius, seed;
+    vec3 normal;
 };
 
 float value(int i) {
@@ -40,7 +40,7 @@ Hole hole(int i) {
     int at = HOLES_AT + i * PER_HOLE;
     return Hole(vec3(value(at), value(at + 1), value(at + 2)), value(at + 3), value(at + 4), value(at + 5),
             value(at + 6), value(at + 7), value(at + 8), value(at + 9), value(at + 10), value(at + 11),
-            value(at + 12), value(at + 13));
+            value(at + 12), value(at + 13), vec3(value(at + 14), value(at + 15), value(at + 16)));
 }
 
 float hash(vec3 p) {
@@ -71,8 +71,8 @@ vec4 disk(vec3 at, vec3 ray, Hole h) {
     if (r < INNER || r > h.outer) return vec4(0.0);
     float t = (r - INNER) / (h.outer - INNER);
 
-    vec3 side = normalize(cross(NORMAL, vec3(0.0, 0.0, 1.0)));
-    vec3 ahead = cross(NORMAL, side);
+    vec3 side = normalize(cross(h.normal, vec3(0.0, 0.0, 1.0)));
+    vec3 ahead = cross(h.normal, side);
     float phi = atan(dot(at, ahead), dot(at, side));
     float omega = 6.0 * pow(r, -1.5);
 
@@ -91,7 +91,7 @@ vec4 disk(vec3 at, vec3 ray, Hole h) {
 
     // The side coming towards the viewer is brighter.
     float beta = 0.48 * sqrt(INNER / r);
-    float doppler = sqrt(1.0 - beta * beta) / (1.0 - beta * dot(normalize(cross(NORMAL, at)), -ray));
+    float doppler = sqrt(1.0 - beta * beta) / (1.0 - beta * dot(normalize(cross(h.normal, at)), -ray));
     float boost = clamp(doppler * doppler * doppler, 0.35, 3.2);
 
     float power = 2.5 * pow(INNER / r, 0.85) * boost * density * edge * h.bright;
@@ -119,7 +119,6 @@ void trace(Hole h, vec3 origin, vec3 dir, float sceneDist, inout vec3 light, ino
     vec3 own = vec3(0.0);
     float clear = 1.0;
     bool escaped = false;
-    bool blocked = false;
     vec3 warm = mix(vec3(1.0, 0.50, 0.16), vec3(0.5, 0.7, 1.0), h.heat);
 
     for (int i = 0; i < 220; i++) {
@@ -131,16 +130,14 @@ void trace(Hole h, vec3 origin, vec3 dir, float sceneDist, inout vec3 light, ino
             break;
         }
         float dt = clamp(r * 0.085, 0.045, 2.0);
-        if (walked + dt * h.rs > sceneDist) {
-            blocked = true;
-            dt = max((sceneDist - walked) / h.rs, 0.0);
-        }
+        // Past a block nothing is lit any more; the ray is only followed to see where it ends up.
+        float open = step(walked, sceneDist);
         v -= 1.5 * h2 * p / (r2 * r2 * r) * dt;
         vec3 q = p + v * dt;
 
-        float s0 = dot(p, NORMAL);
-        float s1 = dot(q, NORMAL);
-        if (s0 * s1 < 0.0 && h.outer > INNER) {
+        float s0 = dot(p, h.normal);
+        float s1 = dot(q, h.normal);
+        if (s0 * s1 < 0.0 && h.outer > INNER && walked + dt * h.rs * s0 / (s0 - s1) < sceneDist) {
             vec4 gas = disk(mix(p, q, s0 / (s0 - s1)), normalize(v), h);
             own += clear * gas.rgb;
             clear *= 1.0 - gas.a;
@@ -148,11 +145,11 @@ void trace(Hole h, vec3 origin, vec3 dir, float sceneDist, inout vec3 light, ino
 
         // Glow: the photon sphere, a faint corona and the haze that hugs the disk.
         float ring = exp(-(r - 1.55) * (r - 1.55) * 3.0);
-        own += clear * warm * (ring * 0.07 + 0.0022 * exp(-r * 0.22)) * dt * min(h.bright + 0.25, 1.6);
+        own += open * clear * warm * (ring * 0.07 + 0.0022 * exp(-r * 0.22)) * dt * min(h.bright + 0.25, 1.6);
         float radial = sqrt(max(r2 - s0 * s0, 0.0));
         if (radial > INNER && radial < h.outer) {
             float t = (radial - INNER) / (h.outer - INNER);
-            own += clear * temperature(t, h.heat) * exp(-s0 * s0 * 3.0) * (1.0 - t * 0.7) * dt * 0.085 * h.bright;
+            own += open * clear * temperature(t, h.heat) * exp(-s0 * s0 * 3.0) * (1.0 - t * 0.7) * dt * 0.085 * h.bright;
         }
         if (h.jet > 0.01) {
             float axial = abs(s0);
@@ -160,17 +157,16 @@ void trace(Hole h, vec3 origin, vec3 dir, float sceneDist, inout vec3 light, ino
             float core = exp(-max(r2 - s0 * s0, 0.0) / (width * width));
             if (core > 0.002) {
                 float flow = 0.35 + 1.3 * noise(vec3(axial * 0.9 - h.spin * 7.0, p.x * 1.7, p.z * 1.7));
-                own += clear * vec3(0.42, 0.62, 1.0) * core * flow * smoothstep(1.0, 2.2, axial) * exp(-axial * 0.11)
+                own += open * clear * vec3(0.42, 0.62, 1.0) * core * flow * smoothstep(1.0, 2.2, axial) * exp(-axial * 0.11)
                         * h.jet * dt * 0.55;
             }
         }
 
         p = q;
         walked += dt * h.rs;
-        if (blocked) break;
     }
-    // Whatever neither got away nor hit a block fell in.
-    if (!escaped && !blocked) clear = 0.0;
+    // Whatever neither got away nor hit a block first fell in.
+    if (!escaped && walked < sceneDist) clear = 0.0;
 
     light = own + clear * light;
     through *= clear;
@@ -221,9 +217,9 @@ void blast(Hole h, mat4 viewProjection, vec3 origin, vec3 dir, float sceneDist, 
                 uv -= normalize(texCoord - centreUv + 1.0e-5) * bend * 0.035 * fade;
             }
         }
-        float denom = dot(dir, NORMAL);
+        float denom = dot(dir, h.normal);
         if (abs(denom) > 0.001) {
-            float t = dot(c, NORMAL) / denom;
+            float t = dot(c, h.normal) / denom;
             if (t > 0.0 && t < sceneDist) {
                 float radial = length(dir * t - c);
                 float reach = size * 1.45;
@@ -336,7 +332,7 @@ void main() {
             // Something standing in front of the hole must not show up inside the lens.
             float depth = distanceAt(inverseViewProjection, target, zeroToOne, origin, dir);
             lensed = target;
-            lens = smoothstep(bentAt * 0.7, bentAt * 0.95, depth);
+            lens = smoothstep(bentAt * 0.7, bentAt * 0.95, depth) * smoothstep(bentAt * 0.85, bentAt * 1.15, sceneDist);
         }
     }
     float dim = 1.0;

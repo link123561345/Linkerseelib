@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 final class BlackHole {
     static final int COLLAPSE_TICKS = 60;
     private static final double MAX_SPEED = 0.9;
-    /** The plane of the accretion disk; the shader uses the same one. */
+    /** Roughly the plane of the accretion disk as it is drawn. */
     private static final Vec3 DISK_NORMAL = new Vec3(0.14, 1, 0.09).normalize();
 
     final ServerLevel level;

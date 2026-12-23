@@ -37,7 +37,7 @@
     {
      "sampler_name": "Data",
      "location": "blackhole:data",
-     "width": 96,
+     "width": 112,
      "height": 1,
      "bilinear": false
     }
