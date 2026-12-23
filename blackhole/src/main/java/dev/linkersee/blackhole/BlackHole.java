@@ -3,10 +3,12 @@ package dev.linkersee.blackhole;
 import com.mojang.math.Transformation;
 import dev.linkersee.blackhole.mixin.BlockDisplayAccess;
 import dev.linkersee.blackhole.mixin.DisplayAccess;
+import dev.linkersee.blackhole.mixin.EntityAccess;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -49,8 +51,8 @@ final class BlackHole {
         this.radius = radius;
         this.lifetime = lifetime;
         this.grief = grief;
-        for (int i = 0; i < 3; i++) core.add(part(Blocks.BLACK_CONCRETE));
-        for (int i = 0; i < 2; i++) halo.add(part(Blocks.PURPLE_STAINED_GLASS));
+        for (int i = 0; i < 3; i++) core.add(part(block("black_concrete")));
+        for (int i = 0; i < 2; i++) halo.add(part(block("purple_stained_glass")));
         for (int i = 0; i < DISK; i++) disk.add(part(DISK_BLOCKS[i % DISK_BLOCKS.length]));
         shape(1);
     }
@@ -79,6 +81,11 @@ final class BlackHole {
         core.forEach(Entity::discard);
         halo.forEach(Entity::discard);
         disk.forEach(Entity::discard);
+    }
+
+    // Dyed blocks have no single field each, so they are looked up by id.
+    private static Block block(String id) {
+        return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(id));
     }
 
     private Display.BlockDisplay part(Block block) {
@@ -143,7 +150,7 @@ final class BlackHole {
             if (entity instanceof FallingBlockEntity) motion = motion.add(0, 0.04, 0);
             if (motion.length() > MAX_SPEED) motion = motion.normalize().scale(MAX_SPEED);
             entity.setDeltaMovement(motion);
-            entity.hurtMarked = true;
+            ((EntityAccess) entity).blackhole$markHurt();
         }
     }
 
@@ -151,7 +158,7 @@ final class BlackHole {
         if (entity instanceof LivingEntity living) {
             if (age % 10 == 0) living.hurtServer(level, level.damageSources().magic(), 4);
             living.setDeltaMovement(living.getDeltaMovement().scale(0.5));
-            living.hurtMarked = true;
+            ((EntityAccess) living).blackhole$markHurt();
         } else {
             entity.discard();
         }
