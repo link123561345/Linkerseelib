@@ -11,6 +11,7 @@ public enum Channel {
     NOISE(1.0f),
     VHS(1.0f),
     PULSE(1.0f),
+    WARP(1.0f),
     /** Lowers the volume of the game world. */
     MUFFLE(0.75f);
 

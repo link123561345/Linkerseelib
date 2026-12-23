@@ -23,7 +23,6 @@ final class Tuning {
     float injuryFull = 0.85f;
     float lowHealthVolume = 0.25f;
     float blastVolume = 0.5f;
-    float hitVolume = 0.6f;
     float chokeVolume = 0.3f;
     float drowningMuffle = 0.7f;
     float beatStrength = 0.6f;

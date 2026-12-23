@@ -1,9 +1,4 @@
 {
-  "arrow_hit": {
-    "sounds": [
-      "undertow:arrow_hit"
-    ]
-  },
   "blast_far": {
     "sounds": [
       "undertow:blast_far"
@@ -47,16 +42,6 @@
   "hiss": {
     "sounds": [
       "undertow:hiss"
-    ]
-  },
-  "splat_egg": {
-    "sounds": [
-      "undertow:splat_egg"
-    ]
-  },
-  "splat_snow": {
-    "sounds": [
-      "undertow:splat_snow"
     ]
   }
 }

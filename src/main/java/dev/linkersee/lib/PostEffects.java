@@ -12,9 +12,9 @@ public final class PostEffects {
     private static final int LEVELS = 16;
     // Applied in this order: color first, blur last.
     private static final Channel[] CHANNELS = {
-            Channel.DESATURATION, Channel.REDNESS, Channel.PULSE, Channel.NOISE, Channel.VHS, Channel.FOCUS};
+            Channel.DESATURATION, Channel.REDNESS, Channel.PULSE, Channel.NOISE, Channel.VHS, Channel.WARP, Channel.FOCUS};
     private static final Identifier[][] IDS = {
-            levels("grade"), levels("red"), levels("pulse"), levels("noise"), levels("vhs"), levels("focus")};
+            levels("grade"), levels("red"), levels("pulse"), levels("noise"), levels("vhs"), levels("warp"), levels("focus")};
 
     private static List<Identifier> source;
     private static List<Identifier> combined;

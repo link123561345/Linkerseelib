@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "blackhole",
+  "version": "${version}",
+  "name": "Black Hole",
+  "description": "/blackhole spawn: a blocky black hole that pulls, collapses and bursts.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.linkersee.blackhole.BlackHoleMod"], "client": ["dev.linkersee.blackhole.BlackHoleClient"] },
+  "mixins": ["blackhole.mixins.json"],
+  "depends": { "minecraft": "~26.3", "linkerseelib": ">=0.5.0", "fabric-api": "*" }
+}

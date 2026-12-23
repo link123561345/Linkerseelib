@@ -13,12 +13,12 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: jar, path: "**/build/libs/*.jar" }
       - name: client game test
-        timeout-minutes: 12
+        timeout-minutes: 18
         env: { ALSOFT_DRIVERS: "null" }
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libvulkan1 mesa-utils >/dev/null
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" glxinfo -B || true
-          for task in :runClientGameTest :undertow:runClientGameTest; do
+          for task in :runClientGameTest :undertow:runClientGameTest :blackhole:runClientGameTest; do
             xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew $task
           done
       - uses: actions/upload-artifact@v7
@@ -36,5 +36,7 @@ jobs:
           }
           lib=$(sed -n 's/^version=//p' gradle.properties)
           mod=$(sed -n 's/^version = "\(.*\)"/\1/p' undertow/build.gradle)
+          hole=$(sed -n 's/^version = "\(.*\)"/\1/p' blackhole/build.gradle)
+          publish "blackhole-v$hole" "blackhole/build/libs/blackhole-$hole.jar" "build/libs/linkerseelib-$lib.jar"
           publish "v$lib" "build/libs/linkerseelib-$lib.jar"
           publish "undertow-v$mod" "undertow/build/libs/undertow-$mod.jar" "build/libs/linkerseelib-$lib.jar"

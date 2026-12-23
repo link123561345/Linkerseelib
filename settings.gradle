@@ -12,3 +12,4 @@ pluginManagement {
 // Should match your linkerseelib
 rootProject.name = 'linkerseelib'
 include 'undertow'
+include 'blackhole'

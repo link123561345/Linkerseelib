@@ -2,7 +2,6 @@ package dev.linkersee.undertow.test;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import dev.linkersee.undertow.HeadHits;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -37,13 +36,6 @@ public class SurvivalTest implements FabricClientGameTest {
             world.getServer().runCommand("effect give @a minecraft:resistance 60 4 true");
             world.getServer().runCommand("tp @p ~ ~ ~ 0 0");
             context.waitTicks(100);
-            for (String[] shot : new String[][] {
-                    {"egg", "egg", "0.08,-1.0", "5"}, {"snowball", "snow", "0.08,-1.0", "5"}, {"arrow", "arrow", "0.12,-1.5", "6"}}) {
-                world.getServer().runCommand("execute at @p run summon minecraft:" + shot[0] + " ~ ~1.62 ~" + shot[3]
-                        + " {Motion:[0.0d," + shot[2].replace(",", "d,") + "d]}");
-                context.waitFor(client -> HeadHits.showing(shot[1]), 100);
-                context.takeScreenshot(shot[1]);
-            }
             for (String[] disc : new String[][] {{"13", "vhs_"}, {"cat", "pulse_"}}) {
                 world.getServer().runCommand("execute at @p run setblock ~2 ~ ~ minecraft:air");
                 context.waitTicks(10);

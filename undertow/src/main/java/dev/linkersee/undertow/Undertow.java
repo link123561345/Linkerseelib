@@ -31,7 +31,6 @@ public final class Undertow implements ClientModInitializer {
         Linkerseelib.register(this::injury);
         Linkerseelib.register(this::blast);
         Linkerseelib.register(this::music);
-        HeadHits.register(tuning);
         Music.register();
     }
 
