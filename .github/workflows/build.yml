@@ -9,7 +9,11 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with: { java-version: '25', distribution: 'microsoft' }
-      - run: ./gradlew build
+      - run: ./gradlew build || true
+      - run: |
+          J=$(find ~/.gradle .gradle -name '*.jar' -path '*minecraft*' | grep -v sources | tr '\n' ':')
+          javap -p -cp "$J" net.minecraft.world.entity.Entity | grep -iE 'boolean (hurt|needs|has)[A-Za-z]*(Mark|Sync|Impulse)|void (markHurt|syncMotion|needs)' | sed 's/^/@@ /'
+          exit 1
       - uses: actions/upload-artifact@v7
         with: { name: jar, path: "**/build/libs/*.jar" }
       - name: client game test
