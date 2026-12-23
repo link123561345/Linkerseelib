@@ -8,7 +8,7 @@ import net.minecraft.world.phys.Vec3;
  * the disk spins up, it lives, it falls in on itself, and it bursts.
  */
 final class HoleView {
-    static final int BURST_TICKS = 56;
+    static final int BURST_TICKS = 70;
     /** Seconds after the spawn at which the point of light goes off. */
     static final float IGNITION = 0.6f;
 
@@ -63,7 +63,7 @@ final class HoleView {
         float horizon = radius * 0.5f * grow * squeeze * pulse;
 
         float ignite = smooth((seconds - 0.9f) / 2.2f);
-        float outer = radius * 4.6f * ignite * (1 - 0.6f * collapse * collapse);
+        float outer = radius * 5.6f * ignite * (1 - 0.6f * collapse * collapse);
         float outerUnits = horizon <= 0.001f ? 0 : Math.min(30, outer / horizon);
         float brightness = ignite * (1 + 1.2f * (1 - smooth((seconds - 1) / 3)) + 1.8f * collapse * collapse);
         float heat = Math.max((1 - smooth((seconds - 1) / 3)) * 0.8f, collapse * collapse);

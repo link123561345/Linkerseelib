@@ -21,7 +21,7 @@ public class HoleTest implements FabricClientGameTest {
             context.waitFor(client -> client.getShaderManager().getPostChain(
                     Identifier.fromNamespaceAndPath("blackhole", "hole"), LevelTargetBundle.MAIN_TARGETS) != null);
 
-            server.runCommand("execute at @p positioned ~ ~-3 ~19 run blackhole spawn 2 16");
+            server.runCommand("execute at @p positioned ~ ~-3.5 ~21 run blackhole spawn 2 16");
             age = 0;
             shot(context, 9, "01_light");
             shot(context, 16, "02_ignition");
@@ -39,9 +39,9 @@ public class HoleTest implements FabricClientGameTest {
             shot(context, 240, "09_night");
             shot(context, 292, "10_collapse");
             shot(context, 314, "11_collapse_end");
-            shot(context, 323, "12_burst");
+            shot(context, 326, "12_burst");
             shot(context, 335, "13_shockwave");
-            shot(context, 356, "14_afterglow");
+            shot(context, 350, "14_afterglow");
             shot(context, 400, "15_gone");
 
             server.runCommand("gamemode survival @a");

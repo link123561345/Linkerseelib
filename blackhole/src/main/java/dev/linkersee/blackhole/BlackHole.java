@@ -54,10 +54,6 @@ final class BlackHole {
         float formed = Math.min(1, age / 40f);
         pull(formed * (1 + (1 - left) * 1.5));
         if (grief && age % 4 == 0 && age > 40 && left == 1) tearBlock();
-        if (age > 30 && left > 0.3f) {
-            double spread = radius * 3 * left;
-            level.sendParticles(ParticleTypes.PORTAL, centre.x, centre.y, centre.z, 6, spread / 3, spread / 8, spread / 3, 0.6);
-        }
         return true;
     }
 
@@ -129,10 +125,9 @@ final class BlackHole {
     private void burst() {
         var random = level.getRandom();
         // Particles with a velocity fade out on their own and leave no entities behind.
-        for (int i = 0; i < 200; i++) {
+        for (int i = 0; i < 48; i++) {
             Vec3 way = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
-            var type = i % 2 == 0 ? ParticleTypes.END_ROD : ParticleTypes.FIREWORK;
-            level.sendParticles(type, centre.x, centre.y, centre.z, 0, way.x, way.y, way.z,
+            level.sendParticles(ParticleTypes.END_ROD, centre.x, centre.y, centre.z, 0, way.x, way.y, way.z,
                     radius * (0.12 + random.nextDouble() * 0.25));
         }
     }

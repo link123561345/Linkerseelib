@@ -60,7 +60,7 @@ public final class BlackHoleMod implements ModInitializer {
             return 0;
         }
         // Spawned at the command position, lifted so the disk clears the ground.
-        var centre = source.getPosition().add(0, radius * 2, 0);
+        var centre = source.getPosition().add(0, radius * 2.5 + 1, 0);
         active.add(new BlackHole(++nextId, source.getLevel(), centre, radius, seconds * 20, blocks));
         return 1;
     }

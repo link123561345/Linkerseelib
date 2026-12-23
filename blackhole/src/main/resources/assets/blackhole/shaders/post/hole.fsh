@@ -59,9 +59,9 @@ float noise(vec3 x) {
 }
 
 vec3 temperature(float t, float heat) {
-    vec3 colour = mix(vec3(1.0, 0.84, 0.56), vec3(1.0, 0.43, 0.07), smoothstep(0.0, 0.2, t));
-    colour = mix(colour, vec3(0.80, 0.15, 0.015), smoothstep(0.2, 0.55, t));
-    colour = mix(colour, vec3(0.30, 0.025, 0.004), smoothstep(0.55, 1.0, t));
+    vec3 colour = mix(vec3(1.0, 0.74, 0.36), vec3(1.0, 0.36, 0.035), smoothstep(0.0, 0.2, t));
+    colour = mix(colour, vec3(0.88, 0.14, 0.008), smoothstep(0.2, 0.6, t));
+    colour = mix(colour, vec3(0.42, 0.025, 0.002), smoothstep(0.6, 1.0, t));
     return mix(colour, vec3(0.55, 0.74, 1.0), heat * (1.0 - 0.55 * t));
 }
 
@@ -87,14 +87,14 @@ vec4 disk(vec3 at, vec3 ray, Hole h) {
     }
     float rings = noise(vec3(r * 5.5 + h.seed, 0.5, 0.5));
     float density = (0.12 + smoothstep(0.28, 0.72, streaks)) * (0.45 + 1.0 * rings);
-    float edge = smoothstep(INNER, INNER + 0.3, r) * (1.0 - smoothstep(0.55, 1.0, t));
+    float edge = smoothstep(INNER, INNER + 0.3, r) * (1.0 - smoothstep(0.68, 1.0, t));
 
     // The side coming towards the viewer is brighter.
     float beta = 0.48 * sqrt(INNER / r);
     float doppler = sqrt(1.0 - beta * beta) / (1.0 - beta * dot(normalize(cross(NORMAL, at)), -ray));
     float boost = clamp(doppler * doppler * doppler, 0.35, 3.2);
 
-    float power = 2.3 * pow(INNER / r, 1.25) * boost * density * edge * h.bright;
+    float power = 2.5 * pow(INNER / r, 0.85) * boost * density * edge * h.bright;
     vec3 colour = temperature(t, h.heat);
     colour = mix(colour, vec3(1.0, 0.93, 0.80), clamp((boost - 1.4) * 0.3, 0.0, 0.45) * (1.0 - t));
     return vec4(colour * power, clamp(edge * density * 1.3, 0.0, 0.97) * clamp(h.bright, 0.0, 1.0));
@@ -103,7 +103,7 @@ vec4 disk(vec3 at, vec3 ray, Hole h) {
 void trace(Hole h, vec3 origin, vec3 dir, float sceneDist, inout vec3 light, inout float through,
         inout vec3 bentDir, inout float bentAt) {
     if (h.rs <= 0.001) return;
-    float reach = max(h.outer * 1.3, 15.0);
+    float reach = max(h.outer * 1.25, 15.0);
     vec3 p = (origin - h.centre) / h.rs;
     float b = dot(p, dir);
     float disc = b * b - dot(p, p) + reach * reach;
@@ -152,7 +152,7 @@ void trace(Hole h, vec3 origin, vec3 dir, float sceneDist, inout vec3 light, ino
         float radial = sqrt(max(r2 - s0 * s0, 0.0));
         if (radial > INNER && radial < h.outer) {
             float t = (radial - INNER) / (h.outer - INNER);
-            own += clear * temperature(t, h.heat) * exp(-s0 * s0 * 5.0) * (1.0 - t) * dt * 0.075 * h.bright;
+            own += clear * temperature(t, h.heat) * exp(-s0 * s0 * 3.0) * (1.0 - t * 0.7) * dt * 0.085 * h.bright;
         }
         if (h.jet > 0.01) {
             float axial = abs(s0);
@@ -175,7 +175,7 @@ void trace(Hole h, vec3 origin, vec3 dir, float sceneDist, inout vec3 light, ino
     light = own + clear * light;
     through *= clear;
     if (escaped) {
-        float keep = smoothstep(reach * 0.4, reach * 0.92, sqrt(h2));
+        float keep = smoothstep(reach * 0.22, reach * 0.72, sqrt(h2));
         bentDir = normalize(mix(normalize(v), dir, keep));
         bentAt = length(h.centre);
     }
@@ -205,8 +205,8 @@ void blast(Hole h, mat4 viewProjection, vec3 origin, vec3 dir, float sceneDist, 
     if (h.wave >= 0.0) {
         bool burst = h.burst >= 0.0;
         float strength = burst ? 1.0 : 0.55;
-        float size = h.radius * (burst ? 0.8 + 11.0 * (1.0 - exp(-h.wave * 1.6)) : 0.4 + 7.0 * (1.0 - exp(-h.wave * 2.0)));
-        float fade = exp(-h.wave * 1.9) * strength;
+        float size = h.radius * (burst ? 0.8 + 9.0 * (1.0 - exp(-h.wave * 1.4)) : 0.4 + 7.0 * (1.0 - exp(-h.wave * 2.0)));
+        float fade = exp(-h.wave * (burst ? 1.15 : 1.9)) * strength;
         if (along > 0.0) {
             float band = (away - size) / (0.07 * size + 0.12);
             float shell = exp(-band * band) + 0.22 * pow(min(away / size, 1.0), 6.0) * step(away, size);
@@ -238,8 +238,8 @@ void blast(Hole h, mat4 viewProjection, vec3 origin, vec3 dir, float sceneDist, 
         float since = h.burst;
         float spread = 1.0 - exp(-since * 1.5);
         if (away < h.radius * (2.0 + 15.0 * spread)) {
-            float size = h.radius * 0.065 * max(1.0 - since / 2.7, 0.0);
-            for (int i = 0; i < 64; i++) {
+            float size = h.radius * 0.085 * max(1.0 - since / 3.4, 0.0);
+            for (int i = 0; i < 88; i++) {
                 vec3 way = normalize(vec3(hash(vec3(i, h.seed, 1.0)), hash(vec3(i, h.seed, 2.0)),
                         hash(vec3(i, h.seed, 3.0))) * 2.0 - 1.0 + 1.0e-4);
                 float speed = h.radius * (3.0 + 11.0 * hash(vec3(i, h.seed, 4.0)));
@@ -258,10 +258,12 @@ void blast(Hole h, mat4 viewProjection, vec3 origin, vec3 dir, float sceneDist, 
             }
         }
         if (along > 0.0 && along - h.radius < sceneDist) {
-            float wide = h.radius * (0.35 + 2.2 * spread);
-            float cloud = 0.45 + 1.1 * noise(dir * along / h.radius * 1.6 + h.seed + since * 0.5);
+            float wide = h.radius * (0.5 + 2.8 * spread);
+            vec3 q = dir * along / h.radius * 1.8 + h.seed;
+            float cloud = 0.15 + 1.9 * pow(noise(q + since * 0.4) * 0.65 + noise(q * 2.7 - since * 0.7) * 0.35, 2.0);
             light += mix(vec3(1.0, 0.88, 0.70), vec3(0.75, 0.20, 0.55), smoothstep(0.1, 1.4, since))
-                    * exp(-away * away / (wide * wide)) * cloud * exp(-since * 1.7) * 2.6;
+                    * exp(-away * away / (wide * wide)) * cloud * exp(-since * 1.1) * 2.8
+                    + vec3(0.8, 0.9, 1.0) * exp(-away * away / (h.radius * h.radius * 0.015)) * exp(-since * 1.3) * 2.0;
         }
     }
 
@@ -277,6 +279,18 @@ void blast(Hole h, mat4 viewProjection, vec3 origin, vec3 dir, float sceneDist, 
         float seen = along - h.radius < sceneDist ? 1.0 : 0.15;
         light += vec3(0.75, 0.85, 1.0) * (core + spikes * 0.9) * h.flare * seen;
     }
+}
+
+// Space around a hole goes dark, which lets the disk stand out against any sky.
+float darkness(Hole h, vec3 origin, vec3 dir, float sceneDist) {
+    if (h.rs <= 0.001) return 1.0;
+    vec3 c = h.centre - origin;
+    float along = dot(c, dir);
+    if (along <= 0.0) return 1.0;
+    float impact = length(cross(c, dir)) / h.rs;
+    float behind = smoothstep(along * 0.75, along * 1.05, sceneDist);
+    float strength = 0.9 * clamp(h.bright, 0.0, 1.0);
+    return 1.0 - strength * behind * (1.0 - smoothstep(2.6, max(h.outer * 1.35, 9.0), impact));
 }
 
 float mirror(float x) {
@@ -312,20 +326,29 @@ void main() {
     }
 
     vec2 uv = texCoord;
+    vec2 lensed = texCoord;
+    float lens = 0.0;
     if (bentAt >= 0.0) {
         vec4 clip = viewProjection * vec4(bentDir, 0.0);
         if (clip.w > 1.0e-5) {
             vec2 target = clip.xy / clip.w * 0.5 + 0.5;
             target = vec2(mirror(target.x), mirror(target.y));
             // Something standing in front of the hole must not show up inside the lens.
-            if (distanceAt(inverseViewProjection, target, zeroToOne, origin, dir) > bentAt * 0.9) uv = target;
+            float depth = distanceAt(inverseViewProjection, target, zeroToOne, origin, dir);
+            lensed = target;
+            lens = smoothstep(bentAt * 0.7, bentAt * 0.95, depth);
         }
     }
+    float dim = 1.0;
     for (int i = 0; i < count; i++) {
         blast(hole(i), viewProjection, origin, dir, sceneDist, size.x / size.y, light, uv);
+        dim *= darkness(hole(i), origin, dir, sceneDist);
     }
 
-    vec3 behind = texture(SceneSampler, clamp(uv, 0.0, 1.0)).rgb * through;
+    // The shock wave has moved uv by now; the lens moves it too.
+    vec2 shock = uv - texCoord;
+    vec3 behind = mix(texture(SceneSampler, clamp(texCoord + shock, 0.0, 1.0)).rgb,
+            texture(SceneSampler, clamp(lensed + shock, 0.0, 1.0)).rgb, lens) * through * dim;
     vec3 shine = 1.0 - exp(-light * 1.15);
     vec3 colour = behind + shine * (1.0 - behind);
     float mask = max(shine.r, max(shine.g, shine.b));
