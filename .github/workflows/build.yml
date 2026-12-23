@@ -18,7 +18,9 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libvulkan1 mesa-utils >/dev/null
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" glxinfo -B || true
-          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest --no-parallel
+          for task in :runClientGameTest :undertow:runClientGameTest; do
+            xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew $task
+          done
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: screenshots, path: "**/build/run/clientGameTest/screenshots/", if-no-files-found: ignore }
