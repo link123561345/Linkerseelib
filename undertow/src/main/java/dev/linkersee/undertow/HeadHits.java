@@ -107,35 +107,34 @@ public final class HeadHits {
         }
     }
 
+    private static final int TEXTURE = 32;
+
     private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
+        // One texture pixel is a whole number of GUI pixels, and everything moves on that grid.
+        int cell = Math.max(1, Math.round(height * 0.6f / TEXTURE));
+        int size = cell * TEXTURE;
         for (Mark mark : MARKS) {
-            float age = Math.min(mark.life, mark.age + delta.getGameTimeDeltaPartialTick(false));
-            float progress = age / mark.life;
-            int alpha = (int) (255 * Math.min(1, (1 - progress) * 3));
-            if (alpha < 8) continue;
-            int color = alpha << 24 | 0xFFFFFF;
-            if (mark.texture == ARROW) {
-                int size = (int) (height * 0.55f);
-                int x = mark.mirrored ? 0 : width - size;
-                blit(graphics, ARROW, x, (int) (height * mark.y) - size / 2, size, size, mark.mirrored, color);
-            } else {
-                int size = (int) (height * 0.6f);
-                // Slides faster at first, then creeps, and stretches as it goes.
-                float slide = 1 - (1 - progress) * (1 - progress);
-                int x = (int) (width * mark.x) - size / 2;
-                int y = (int) (height * (mark.y + slide * 0.45f)) - size / 2;
-                blit(graphics, mark.texture, x, y, size, (int) (size * (1 + slide * 0.3f)), mark.mirrored, color);
-            }
+            float progress = Math.min(1, (float) mark.age / mark.life);
+            // Fades in a few hard steps.
+            int steps = (int) Math.ceil(Math.min(1, (1 - progress) * 3) * 4);
+            if (steps <= 0) continue;
+            int color = steps * 255 / 4 << 24 | 0xFFFFFF;
+            boolean arrow = mark.texture == ARROW;
+            // Slides faster at first, then creeps.
+            float slide = arrow ? 0 : 1 - (1 - progress) * (1 - progress);
+            int x = arrow ? (mark.mirrored ? 0 : width - size) : (int) (width * mark.x) - size / 2;
+            int y = (int) (height * (mark.y + slide * 0.45f)) - size / 2;
+            graphics.blit(RenderPipelines.GUI_TEXTURED, mark.texture, snap(x, cell), snap(y, cell),
+                    mark.mirrored ? TEXTURE : 0, 0, size, size,
+                    // A negative region width samples the texture right to left.
+                    mark.mirrored ? -TEXTURE : TEXTURE, TEXTURE, TEXTURE, TEXTURE, color);
         }
     }
 
-    private static void blit(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int w, int h,
-                             boolean mirrored, int color) {
-        // A negative region width samples the texture right to left.
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, mirrored ? 256 : 0, 0, w, h,
-                mirrored ? -256 : 256, 256, 256, 256, color);
+    private static int snap(int value, int cell) {
+        return Math.floorDiv(value, cell) * cell;
     }
 
     private static Identifier texture(String name) {

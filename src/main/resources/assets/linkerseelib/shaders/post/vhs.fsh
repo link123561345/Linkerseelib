@@ -28,15 +28,16 @@ float hash(vec2 p) {
 // Worn tape: line jitter, color bleed, scanlines, a rolling band and darkness.
 void main() {
     float time = GameTime * 1200.0;
-    float line = floor(texCoord.y * 240.0);
+    float line = floor(gl_FragCoord.y / 6.0);
     float band = smoothstep(0.06, 0.0, abs(texCoord.y - fract(time * 0.13)));
     float jitter = (hash(vec2(line, floor(time * 12.0))) - 0.5) * (0.0025 + band * 0.02) * Vhs;
     vec2 uv = texCoord + vec2(jitter, 0.0);
     vec2 bleed = vec2(0.004 * Vhs, 0.0);
     vec3 color = vec3(texture(InSampler, uv + bleed).r, texture(InSampler, uv).g, texture(InSampler, uv - bleed).b);
-    color *= 1.0 - 0.18 * Vhs * step(1.0, mod(gl_FragCoord.y, 3.0));
-    color += (hash(uv * ScreenSize + time) - 0.5) * (0.12 + band * 0.25) * Vhs;
-    float vignette = smoothstep(0.15, 0.75, length(texCoord - 0.5));
+    color *= 1.0 - 0.18 * Vhs * step(4.0, mod(gl_FragCoord.y, 8.0));
+    color += (hash(floor(gl_FragCoord.xy / 4.0) + floor(time * 12.0) * 0.53) - 0.5) * (0.12 + band * 0.25) * Vhs;
+    vec2 cell = (floor(gl_FragCoord.xy / 16.0) + 0.5) * 16.0 / ScreenSize;
+    float vignette = floor(smoothstep(0.15, 0.75, length(cell - 0.5)) * 5.0) / 5.0;
     color *= 1.0 - Vhs * (0.3 + 0.5 * vignette);
     fragColor = vec4(color, 1.0);
 }

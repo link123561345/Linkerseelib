@@ -32,6 +32,6 @@ void main() {
     vec3 color = mix(texture(InSampler, texCoord).rgb, texture(InSampler, texCoord + sway).rgb, 0.45 * Noise);
     float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
     color = mix(color, vec3(luma * 0.9), Noise * 0.8);
-    color += (hash(floor(texCoord * ScreenSize / 2.0) + fract(time * 7.0)) - 0.5) * 0.22 * Noise;
+    color += (hash(floor(gl_FragCoord.xy / 6.0) + floor(time * 10.0) * 0.37) - 0.5) * 0.26 * Noise;
     fragColor = vec4(color, 1.0);
 }

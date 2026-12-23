@@ -13,6 +13,11 @@ layout(std140) uniform RedConfig {
 // A mild tint everywhere, stronger towards the edges.
 void main() {
     vec3 color = texture(InSampler, texCoord).rgb;
-    float amount = Redness * (0.55 + 0.45 * smoothstep(0.2, 0.75, length(texCoord - 0.5)));
+    // Square cells and a few hard steps instead of a smooth gradient.
+    vec2 cell = floor(gl_FragCoord.xy / 16.0);
+    vec2 centre = (cell + 0.5) * 16.0 / vec2(textureSize(InSampler, 0));
+    float dither = mod(cell.x + cell.y, 2.0) * 0.5;
+    float edge = floor(smoothstep(0.2, 0.75, length(centre - 0.5)) * 4.0 + dither) / 4.0;
+    float amount = Redness * (0.55 + 0.45 * edge);
     fragColor = vec4(color * mix(vec3(1.0), vec3(1.08, 0.7, 0.68), amount), 1.0);
 }
