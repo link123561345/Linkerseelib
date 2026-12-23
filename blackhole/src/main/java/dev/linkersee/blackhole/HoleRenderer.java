@@ -35,17 +35,21 @@ public final class HoleRenderer {
     private HoleRenderer() {
     }
 
+    /**
+     * Has to happen before anything loads the post chain: a chain keeps the texture object it found under this
+     * name at load time.
+     */
+    static void createTexture(Minecraft minecraft) {
+        data = new DynamicTexture(() -> "blackhole data", WIDTH, 1, true);
+        minecraft.getTextureManager().register(DATA, data);
+    }
+
     public static void render(GameRenderer renderer, GraphicsResourceAllocator pool) {
         if (BlackHoleClient.holes().isEmpty()) return;
         var minecraft = Minecraft.getInstance();
         var state = renderer.gameRenderState().levelRenderState;
         var camera = state.cameraRenderState;
         float partial = state.worldPartialTicks;
-
-        if (data == null) {
-            data = new DynamicTexture(() -> "blackhole data", WIDTH, 1, true);
-            minecraft.getTextureManager().register(DATA, data);
-        }
 
         var viewProjection = new Matrix4f(PROJECTION).mul(camera.viewRotationMatrix);
         new Matrix4f(viewProjection).invert().get(VALUES, 0);

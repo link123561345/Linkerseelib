@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -29,6 +30,7 @@ public final class BlackHoleClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(HoleSync.TYPE, (sync, context) -> receive(sync));
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        ClientLifecycleEvents.CLIENT_STARTED.register(HoleRenderer::createTexture);
         Linkerseelib.register((signals, mixer, dt) -> {
             float amount = pull.update(pressure, dt);
             mixer.request(Channel.FOV_NARROWING, amount * 0.15f);
