@@ -5,6 +5,7 @@ import java.lang.reflect.Modifier;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -32,12 +33,16 @@ public final class Cinematic {
     private static ClientLevel level;
     private static int length;
     private static int age;
+    private static CameraType before;
 
     private Cinematic() {
     }
 
     public static void play(int ticks, Shot script) {
         var minecraft = Minecraft.getInstance();
+        // Third person for the length of the shot: it is what keeps the hand and its item off the screen.
+        if (shot == null) before = minecraft.options.getCameraType();
+        minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         shot = script;
         level = minecraft.level;
         length = ticks;
@@ -45,6 +50,7 @@ public final class Cinematic {
     }
 
     public static void stop() {
+        if (shot != null) Minecraft.getInstance().options.setCameraType(before);
         shot = null;
     }
 
