@@ -3,6 +3,7 @@ package dev.linkersee.lib;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -38,6 +39,8 @@ public final class Linkerseelib implements ClientModInitializer {
         config = Config.load(FabricLoader.getInstance().getConfigDir().resolve("linkerseelib.json"));
         ClientTickEvents.END_CLIENT_TICK.register(Linkerseelib::tick);
         Cinematic.register();
+        CinematicCommands.register();
+        ClientLifecycleEvents.CLIENT_STARTED.register(FlameRenderer::createTexture);
     }
 
     private static void tick(Minecraft client) {

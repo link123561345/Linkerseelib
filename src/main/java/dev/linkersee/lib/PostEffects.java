@@ -20,7 +20,17 @@ public final class PostEffects {
     private static List<Identifier> combined;
     private static long key;
 
+    private static final Identifier FILM = Identifier.fromNamespaceAndPath("linkerseelib", "film");
+
     public static List<Identifier> append(List<Identifier> vanilla) {
+        List<Identifier> effects = channels(vanilla);
+        if (!Cinematic.playing()) return effects;
+        var graded = new ArrayList<>(effects);
+        graded.add(FILM);
+        return graded;
+    }
+
+    private static List<Identifier> channels(List<Identifier> vanilla) {
         long next = 0;
         for (Channel channel : CHANNELS) next = next * (LEVELS + 1) + level(channel);
         if (next == 0) return vanilla;

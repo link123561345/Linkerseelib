@@ -1,11 +1,12 @@
 package dev.linkersee.blackhole.lab;
 
-import dev.linkersee.lib.Flames;
 import java.util.EnumSet;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -64,10 +65,24 @@ public final class Sanitar extends Monster {
             EntitySpawnReason reason, SpawnGroupData data) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
         if (burner()) {
-            setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(LabMobs.INCINERATOR));
-            setDropChance(EquipmentSlot.MAINHAND, 0.3f);
+            var weapon = new ItemStack(LabMobs.INCINERATOR);
+            // Whatever was left in the tank when the alarm went off.
+            IncineratorItem.setFuel(weapon, 5 + random.nextInt(74));
+            setItemSlot(EquipmentSlot.MAINHAND, weapon);
+            // Dropped by hand below: vanilla would scramble the fuel left.
+            setDropChance(EquipmentSlot.MAINHAND, 0);
         }
         return result;
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean byPlayer) {
+        super.dropCustomDeathLoot(level, source, byPlayer);
+        if (!byPlayer) return;
+        if (random.nextFloat() < 0.35f) spawnAtLocation(level, new ItemStack(LabMobs.CANISTER));
+        if (burner() && !getMainHandItem().isEmpty() && random.nextFloat() < 0.3f) {
+            spawnAtLocation(level, getMainHandItem().copy());
+        }
     }
 
     @Override
@@ -108,6 +123,7 @@ public final class Sanitar extends Monster {
         @Override
         public void stop() {
             setAggressive(false);
+            stopUsingItem();
             getNavigation().stop();
         }
 
@@ -135,11 +151,12 @@ public final class Sanitar extends Monster {
             yBodyRot = getYRot();
             yHeadRot = getYRot();
             if (time == WARM_UP) playSound(SoundEvents.FIRECHARGE_USE, 1, 0.7f);
-            if (time > WARM_UP && time <= WARM_UP + BURST) {
-                Flames.spray((ServerLevel) level(), Sanitar.this, RANGE, 1.5f);
-                if (time % 8 == 0) playSound(SoundEvents.BLAZE_SHOOT, 0.5f, 0.6f);
+            // Holding the trigger: the weapon itself makes the fire, and clients see that it is in use.
+            if (time == WARM_UP + 1) startUsingItem(InteractionHand.MAIN_HAND);
+            if (time >= WARM_UP + BURST) {
+                stopUsingItem();
+                setAggressive(false);
             }
-            if (time >= WARM_UP + BURST) setAggressive(false);
             if (time >= WARM_UP + BURST + COOL) time = 0;
         }
     }

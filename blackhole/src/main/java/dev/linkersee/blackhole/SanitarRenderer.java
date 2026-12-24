@@ -36,6 +36,8 @@ final class SanitarRenderer extends HumanoidMobRenderer<Sanitar, SanitarState, S
         super.extractRenderState(mob, state, partial);
         state.aggressive = mob.isAggressive();
         state.burner = mob.burner();
+        state.spraying = mob.isUsingItem();
+        state.offset = (mob.getId() % 64) * 17.3f;
     }
 
     @Override

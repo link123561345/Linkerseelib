@@ -1,5 +1,6 @@
 package dev.linkersee.blackhole;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -8,74 +9,190 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 
 /**
- * A person in a hazard suit: hood, visor, respirator with two filters and an air tank. It breathes, its head
- * jerks now and then, it lurches as it walks, and each kind has its own way of attacking.
+ * A person in a hazard suit, with elbows and knees: hood, visor, respirator and air tank. Standing, it shifts
+ * its weight, looks over its shoulder and fusses with its mask; walking, its knees bend and its elbows swing;
+ * each kind has its own way of attacking.
  */
 final class SanitarModel extends HumanoidModel<SanitarState> {
     private final ModelPart respirator;
     private final ModelPart tank;
+    private final ModelPart rightForearm;
+    private final ModelPart leftForearm;
+    private final ModelPart rightShin;
+    private final ModelPart leftShin;
 
     SanitarModel(ModelPart root) {
         super(root);
         this.respirator = head.getChild("respirator");
         this.tank = body.getChild("tank");
+        this.rightForearm = rightArm.getChild("forearm");
+        this.leftForearm = leftArm.getChild("forearm");
+        this.rightShin = rightLeg.getChild("shin");
+        this.leftShin = leftLeg.getChild("shin");
     }
 
     static LayerDefinition layer() {
         MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0);
-        PartDefinition head = mesh.getRoot().getChild("head");
+        PartDefinition root = mesh.getRoot();
+        PartDefinition head = root.getChild("head");
         head.addOrReplaceChild("visor", CubeListBuilder.create().texOffs(0, 32).addBox(-3f, -6f, -4.8f, 6f, 4f, 1f), PartPose.ZERO);
         PartDefinition mask = head.addOrReplaceChild("respirator",
                 CubeListBuilder.create().texOffs(16, 32).addBox(-2f, -2.4f, -5.6f, 4f, 3f, 2f), PartPose.ZERO);
         mask.addOrReplaceChild("filter_left", CubeListBuilder.create().texOffs(30, 32).addBox(2f, -1.6f, -5.4f, 2f, 2f, 2f), PartPose.ZERO);
         mask.addOrReplaceChild("filter_right", CubeListBuilder.create().texOffs(30, 32).addBox(-4f, -1.6f, -5.4f, 2f, 2f, 2f), PartPose.ZERO);
-        PartDefinition body = mesh.getRoot().getChild("body");
+        PartDefinition body = root.getChild("body");
         body.addOrReplaceChild("tank", CubeListBuilder.create().texOffs(0, 40).addBox(-3f, 1f, 2.2f, 6f, 9f, 3f), PartPose.ZERO);
         body.addOrReplaceChild("valve", CubeListBuilder.create().texOffs(20, 40).addBox(-1f, -0.5f, 2.8f, 2f, 2f, 2f), PartPose.ZERO);
+
+        // Each limb in two halves; the lower one hangs from the joint.
+        CubeDeformation tucked = new CubeDeformation(-0.02f);
+        root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(40, 16).addBox(-3f, -2f, -2f, 4f, 6f, 4f),
+                PartPose.offset(-5, 2, 0)).addOrReplaceChild("forearm",
+                CubeListBuilder.create().texOffs(40, 22).addBox(-2f, 0f, -2f, 4f, 6f, 4f, tucked), PartPose.offset(-1, 4, 0));
+        root.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(40, 16).mirror().addBox(-1f, -2f, -2f, 4f, 6f, 4f),
+                PartPose.offset(5, 2, 0)).addOrReplaceChild("forearm",
+                CubeListBuilder.create().texOffs(40, 22).mirror().addBox(-2f, 0f, -2f, 4f, 6f, 4f, tucked), PartPose.offset(1, 4, 0));
+        root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(0, 16).addBox(-2f, 0f, -2f, 4f, 6f, 4f),
+                PartPose.offset(-1.9f, 12, 0)).addOrReplaceChild("shin",
+                CubeListBuilder.create().texOffs(0, 22).addBox(-2f, 0f, -2f, 4f, 6f, 4f, tucked), PartPose.offset(0, 6, 0));
+        root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(0, 16).mirror().addBox(-2f, 0f, -2f, 4f, 6f, 4f),
+                PartPose.offset(1.9f, 12, 0)).addOrReplaceChild("shin",
+                CubeListBuilder.create().texOffs(0, 22).mirror().addBox(-2f, 0f, -2f, 4f, 6f, 4f, tucked), PartPose.offset(0, 6, 0));
         return LayerDefinition.create(mesh, 64, 64);
+    }
+
+    /** The item sits in the hand, which is at the end of the forearm. */
+    @Override
+    public void translateToHand(HumanoidRenderState state, HumanoidArm arm, PoseStack pose) {
+        super.translateToHand(state, arm, pose);
+        ModelPart forearm = arm == HumanoidArm.LEFT ? leftForearm : rightForearm;
+        float x = forearm.x;
+        float y = forearm.y;
+        forearm.translateAndRotate(pose);
+        pose.translate(-x / 16, -y / 16, 0);
+    }
+
+    /** 0 outside the window of the cycle, rising smoothly to 1 inside it. */
+    private static float gesture(float time, float period, float from, float length) {
+        float t = (time % period - from) / length;
+        if (t <= 0 || t >= 1) return 0;
+        float edge = Math.min(1, Math.min(t, 1 - t) * 3.5f);
+        return edge * edge * (3 - 2 * edge);
     }
 
     @Override
     public void setupAnim(SanitarState state) {
         super.setupAnim(state);
-        float time = state.ageInTicks;
+        float time = state.ageInTicks + state.offset;
         float breath = Mth.sin(time * 0.11f);
-        respirator.zScale = 1 + 0.12f * Math.max(0, breath);
+        respirator.zScale = 1 + 0.14f * Math.max(0, breath);
         tank.yScale = 1 + 0.015f * breath;
-        // A sudden shudder of the head, a few times a minute.
-        if (Mth.sin(time * 0.043f) > 0.965f) head.zRot += Mth.sin(time * 2.6f) * 0.22f;
+        float stride = Math.min(1, state.walkAnimationSpeed * 1.4f);
+        float still = 1 - stride;
+        float phase = state.walkAnimationPos * 0.6662f;
+        float swing = Mth.cos(phase);
+        float lift = Mth.sin(phase);
 
-        float stride = Math.min(1, state.walkAnimationSpeed);
-        float step = Mth.sin(state.walkAnimationPos * 0.6662f);
-        body.zRot = step * 0.09f * stride;
-        head.zRot -= step * 0.06f * stride;
-        rightLeg.xRot *= 0.75f;
+        // Walking: legs stride, the knee folds as the foot comes forward, the torso twists against the hips.
+        rightLeg.xRot = swing * 0.75f * stride;
+        leftLeg.xRot = -swing * 0.75f * stride;
+        rightShin.xRot = (Math.max(0, lift) * 1.05f + 0.12f) * stride;
+        leftShin.xRot = (Math.max(0, -lift) * 1.05f + 0.12f) * stride;
+        rightArm.xRot = -swing * 0.6f * stride;
+        leftArm.xRot = swing * 0.6f * stride;
+        rightForearm.xRot = -(0.3f + Math.max(0, swing) * 0.5f) * stride - 0.12f;
+        leftForearm.xRot = -(0.3f + Math.max(0, -swing) * 0.5f) * stride - 0.12f;
+        body.yRot = swing * 0.11f * stride;
+        body.zRot = lift * 0.04f * stride;
+        body.xRot = 0.08f * stride;
 
-        if (state.burner) {
-            if (state.aggressive) {
-                // Weapon levelled with both hands, shaking with the pressure.
-                float shake = Mth.sin(time * 3.1f) * 0.035f;
-                rightArm.xRot = -1.45f + head.xRot + shake;
-                rightArm.yRot = -0.12f;
-                leftArm.xRot = -1.35f + head.xRot - shake;
-                leftArm.yRot = 0.62f;
-            } else {
-                rightArm.xRot = -0.55f + step * 0.1f * stride;
-                leftArm.xRot = -0.7f - step * 0.1f * stride;
-                leftArm.yRot = 0.6f;
-            }
-        } else if (state.aggressive) {
-            // Both fists up, then down together.
+        // Standing: weight from one foot to the other, one knee easing.
+        float shift = Mth.sin(time * 0.031f) * still;
+        body.zRot += shift * 0.035f;
+        rightShin.xRot += Math.max(0, shift) * 0.16f;
+        leftShin.xRot += Math.max(0, -shift) * 0.16f;
+        rightLeg.xRot -= Math.max(0, shift) * 0.08f;
+        leftLeg.xRot -= Math.max(0, -shift) * 0.08f;
+        rightArm.zRot += 0.04f + 0.025f * breath;
+        leftArm.zRot -= 0.04f + 0.025f * breath;
+
+        // A glance over each shoulder, and a sudden shudder of the head.
+        head.yRot += (gesture(time, 260, 40, 55) - gesture(time, 260, 150, 45)) * 0.9f * still;
+        head.zRot += Mth.sin(time * 0.02f) * 0.06f;
+        if (Mth.sin(time * 0.043f) > 0.975f) head.zRot += Mth.sin(time * 2.6f) * 0.2f;
+
+        if (state.burner) burner(state, time, stride, swing);
+        else orderly(state, time, still);
+
+        if (state.hasRedOverlay) {
+            // Struck: the body snaps back.
+            body.xRot -= 0.18f;
+            head.xRot -= 0.3f;
+        }
+    }
+
+    private void burner(SanitarState state, float time, float stride, float swing) {
+        if (state.aggressive) {
+            // Stock at the hip, elbows bent, leaning into the recoil.
+            float shake = state.spraying ? Mth.sin(time * 3.1f) * 0.04f : 0;
+            float aim = head.xRot;
+            body.xRot = state.spraying ? 0.04f : 0.14f;
+            body.yRot = -0.22f;
+            rightArm.xRot = -0.55f + aim + shake;
+            rightArm.yRot = 0.1f;
+            rightForearm.xRot = -0.95f;
+            leftArm.xRot = -1.1f + aim - shake;
+            leftArm.yRot = 0.55f;
+            leftForearm.xRot = -0.45f;
+            rightLeg.xRot -= 0.22f * (1 - stride);
+            leftLeg.xRot += 0.28f * (1 - stride);
+            rightShin.xRot += 0.18f;
+        } else {
+            // Carried low across the body; now and then lifted to read the gauge.
+            float check = gesture(time, 210, 100, 60) * (1 - stride);
+            rightArm.xRot = -0.25f + swing * 0.08f * stride - 0.35f * check;
+            rightForearm.xRot = -0.9f - 0.45f * check;
+            leftArm.xRot = -0.55f - swing * 0.08f * stride - 0.4f * check;
+            leftArm.yRot = 0.55f;
+            leftForearm.xRot = -0.7f - 0.3f * check;
+            head.xRot += 0.45f * check;
+            head.yRot -= 0.3f * check;
+        }
+    }
+
+    private void orderly(SanitarState state, float time, float still) {
+        if (state.aggressive) {
+            // A boxer's guard; blows come one hand after the other.
             float strike = Mth.sin(Mth.sqrt(Math.max(0, state.swingAnimation)) * Mth.PI);
-            float sway = Mth.sin(time * 0.3f) * 0.08f;
-            rightArm.xRot = -2.1f + strike * 1.6f + sway;
-            leftArm.xRot = -2.1f + strike * 1.6f - sway;
-            rightArm.yRot = -0.2f;
-            leftArm.yRot = 0.2f;
-            body.xRot = strike * 0.3f;
+            boolean other = ((int) (time / 20)) % 2 == 0;
+            float bounce = Mth.sin(time * 0.35f) * 0.06f;
+            body.xRot = 0.16f + strike * 0.14f;
+            body.yRot = (other ? -1 : 1) * strike * 0.45f;
+            float rightBlow = other ? 0 : strike;
+            float leftBlow = other ? strike : 0;
+            rightArm.xRot = -0.75f - rightBlow * 0.95f + bounce;
+            leftArm.xRot = -0.75f - leftBlow * 0.95f - bounce;
+            rightArm.yRot = -0.3f;
+            leftArm.yRot = 0.3f;
+            rightForearm.xRot = -1.5f + rightBlow * 1.45f;
+            leftForearm.xRot = -1.5f + leftBlow * 1.45f;
+        } else {
+            // Adjusting the mask, or looking at a wrist that has no watch.
+            float mask = gesture(time, 230, 90, 50) * still;
+            rightArm.xRot -= 1.0f * mask;
+            rightArm.yRot -= 0.35f * mask;
+            rightForearm.xRot -= 1.6f * mask;
+            head.xRot += 0.12f * mask;
+            float wrist = gesture(time, 310, 220, 55) * still;
+            leftArm.xRot -= 0.6f * wrist;
+            leftArm.yRot += 0.45f * wrist;
+            leftForearm.xRot -= 1.2f * wrist;
+            head.xRot += 0.4f * wrist;
         }
     }
 }

@@ -51,5 +51,9 @@
  "item.blackhole.sanitar_burner_spawn_egg": "Sanitar Incinerator Spawn Egg",
  "item.blackhole.incinerator": "Incinerator",
  "item.blackhole.incinerator.tip1": "\"Whatever has been near the horizon is to be burned.\"",
- "item.blackhole.incinerator.tip2": "Hold use to spray fire."
+ "item.blackhole.incinerator.tip2": "Use to fire. Sneak and use to reload.",
+ "item.blackhole.gas_canister": "Gas Canister",
+ "item.blackhole.gas_canister.tip": "A full tank for the incinerator.",
+ "item.blackhole.incinerator.fuel": "Fuel: %s%%",
+ "item.blackhole.incinerator.empty": "Out of gas: a canister is needed"
 }

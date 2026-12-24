@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "minecraft:iron_ingot",
+  "minecraft:iron_ingot",
+  "minecraft:coal",
+  "minecraft:gunpowder"
+ ],
+ "result": {
+  "id": "blackhole:gas_canister",
+  "count": 1
+ }
+}

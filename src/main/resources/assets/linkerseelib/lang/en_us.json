@@ -1,0 +1,10 @@
+{
+ "linkerseelib.cine.help": "/cine point [seconds] marks a camera point where you are; fov <20-110>; undo; clear; list; play; stop; save <name>; load <name>. Escape stops a shot.",
+ "linkerseelib.cine.added": "Point %s added",
+ "linkerseelib.cine.fov": "Field of view for the next points: %s",
+ "linkerseelib.cine.count": "Points: %s",
+ "linkerseelib.cine.entry": "%s: %s %s %s, %s s, fov %s",
+ "linkerseelib.cine.few": "At least two points are needed: /cine point",
+ "linkerseelib.cine.saved": "Saved: %s",
+ "linkerseelib.cine.error": "Could not do that: %s"
+}

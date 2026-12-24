@@ -51,5 +51,9 @@
  "item.blackhole.sanitar_burner_spawn_egg": "Яйцо призыва: санитар-сжигатель",
  "item.blackhole.incinerator": "Сжигатель",
  "item.blackhole.incinerator.tip1": "«Всё, что побывало у горизонта, подлежит сожжению».",
- "item.blackhole.incinerator.tip2": "Удерживай ПКМ, чтобы выпустить струю огня."
+ "item.blackhole.incinerator.tip2": "ПКМ — огонь. Shift + ПКМ — заправить.",
+ "item.blackhole.gas_canister": "Баллончик газа",
+ "item.blackhole.gas_canister.tip": "Полный бак для сжигателя.",
+ "item.blackhole.incinerator.fuel": "Топливо: %s%%",
+ "item.blackhole.incinerator.empty": "Нет газа: нужен баллончик"
 }

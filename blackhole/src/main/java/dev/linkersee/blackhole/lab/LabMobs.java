@@ -19,7 +19,9 @@ public final class LabMobs {
     public static final EntityType<Sanitar> BURNER = type("sanitar_burner", true);
 
     public static final Item INCINERATOR = LabBlocks.item("incinerator", IncineratorItem::new,
-            new Item.Properties().durability(240).rarity(Rarity.RARE));
+            new Item.Properties().durability(IncineratorItem.TANK).rarity(Rarity.RARE));
+    public static final Item CANISTER = LabBlocks.item("gas_canister", CanisterItem::new,
+            new Item.Properties().stacksTo(16));
 
     private LabMobs() {
     }

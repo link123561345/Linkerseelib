@@ -1,0 +1,10 @@
+{
+ "linkerseelib.cine.help": "/cine point [секунды] — отметить точку камеры там, где стоишь; fov <20-110>; undo; clear; list; play; stop; save <имя>; load <имя>. Во время показа Esc прерывает.",
+ "linkerseelib.cine.added": "Точка %s добавлена",
+ "linkerseelib.cine.fov": "Угол обзора следующих точек: %s",
+ "linkerseelib.cine.count": "Точек: %s",
+ "linkerseelib.cine.entry": "%s: %s %s %s, %s с, угол %s",
+ "linkerseelib.cine.few": "Нужно хотя бы две точки: /cine point",
+ "linkerseelib.cine.saved": "Сохранено: %s",
+ "linkerseelib.cine.error": "Не получилось: %s"
+}

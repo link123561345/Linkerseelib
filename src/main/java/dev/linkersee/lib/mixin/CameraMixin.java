@@ -5,6 +5,7 @@ import dev.linkersee.lib.Cinematic;
 import dev.linkersee.lib.Linkerseelib;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -33,6 +34,11 @@ abstract class CameraMixin {
 
     @Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
     private void linkerseelib$narrow(float partialTick, CallbackInfoReturnable<Float> cir) {
+        Cinematic.Frame frame = Cinematic.frame(partialTick);
+        if (frame != null) {
+            cir.setReturnValue(frame.fov());
+            return;
+        }
         float amount = Linkerseelib.mixer().value(Channel.FOV_NARROWING, partialTick);
         if (amount > 0) cir.setReturnValue(cir.getReturnValueF() * (1 - amount));
     }
@@ -42,10 +48,18 @@ abstract class CameraMixin {
     private void linkerseelib$shake(DeltaTracker delta, CallbackInfo ci) {
         Cinematic.Frame frame = Cinematic.frame(delta.getGameTimeDeltaPartialTick(false));
         if (frame != null) {
+            double t = System.nanoTime() * 1e-9;
+            // A slow drift, like a camera held by a person, and a hard tremor when the script asks for one.
+            float yaw = (float) (Math.sin(t * 0.9) * 0.22 + Math.sin(t * 2.3) * 0.08
+                    + (Math.sin(t * 31) + Math.sin(t * 47)) * 0.7 * frame.shake());
+            float pitch = (float) (Math.sin(t * 1.1) * 0.16 + Math.sin(t * 2.9) * 0.06
+                    + (Math.sin(t * 37) + Math.sin(t * 53)) * 0.55 * frame.shake());
             setPosition(frame.position());
-            setRotation(frame.yaw(), frame.pitch());
-            // A detached camera draws the player's own body and no first-person hand.
-            detached = true;
+            setRotation(frame.yaw() + yaw, frame.pitch() + pitch);
+            // The player's own body is drawn once the camera has left their head.
+            var self = Minecraft.getInstance().player;
+            detached = self != null && self.getEyePosition().distanceToSqr(frame.position()) > 2.5;
+            return;
         }
         float amount = Linkerseelib.mixer().value(Channel.SHAKE);
         if (amount <= 0) return;

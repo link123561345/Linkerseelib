@@ -2,7 +2,19 @@
   "required": true,
   "package": "dev.linkersee.lib.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["EntityAccess"],
-  "client": ["CameraMixin", "GameRendererMixin", "LightmapMixin", "SoundEngineMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "mixins": [
+    "EntityAccess"
+  ],
+  "client": [
+    "CameraMixin",
+    "GameRendererMixin",
+    "LightmapMixin",
+    "SoundEngineMixin",
+    "HudMixin",
+    "ToastManagerMixin",
+    "HandsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

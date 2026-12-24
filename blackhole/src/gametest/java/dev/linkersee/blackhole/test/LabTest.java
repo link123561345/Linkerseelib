@@ -1,5 +1,6 @@
 package dev.linkersee.blackhole.test;
 
+import dev.linkersee.blackhole.lab.IncineratorItem;
 import dev.linkersee.blackhole.lab.LabBlocks;
 import dev.linkersee.blackhole.lab.Sanitar;
 import dev.linkersee.blackhole.lab.TerminalBlockEntity;
@@ -36,6 +37,11 @@ public class LabTest implements FabricClientGameTest {
                 if (staff.stream().filter(m -> m.burner() && !m.getMainHandItem().isEmpty()).count() != 2) {
                     throw new AssertionError("burners are not armed");
                 }
+                for (Sanitar mob : staff) {
+                    if (!mob.burner()) continue;
+                    int fuel = IncineratorItem.fuel(mob.getMainHandItem());
+                    if (fuel < 5 || fuel > 78) throw new AssertionError("staff fuel: " + fuel);
+                }
             });
             server.runCommand("kill @e[type=blackhole:sanitar]");
             server.runCommand("kill @e[type=blackhole:sanitar_burner]");
@@ -63,9 +69,71 @@ public class LabTest implements FabricClientGameTest {
             context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
             context.waitTicks(30);
             context.getInput().holdKey(options -> options.keyUse);
-            context.waitTicks(12);
+            context.waitTicks(20);
             context.takeScreenshot("00h_player_fires");
+            context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+            context.waitTicks(6);
+            context.takeScreenshot("00i_fire_behind");
+            server.runCommand("tp @a 0.5 -59 10.5 90 0");
+            context.waitTicks(6);
+            context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+            context.waitTicks(6);
+            context.takeScreenshot("00j_fire_front");
             context.getInput().releaseKey(options -> options.keyUse);
+            context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+            context.waitTicks(10);
+            server.runOnServer(s -> {
+                int fuel = IncineratorItem.fuel(s.getPlayerList().getPlayers().get(0).getMainHandItem());
+                if (fuel >= 100 || fuel < 80) throw new AssertionError("fuel after firing: " + fuel);
+            });
+
+            // The gauge at different levels, then loading a canister.
+            server.runCommand("item replace entity @a weapon.mainhand with blackhole:incinerator[damage=55]");
+            context.waitTicks(30);
+            context.takeScreenshot("00k_gauge_45");
+            server.runCommand("item replace entity @a weapon.mainhand with blackhole:incinerator[damage=100]");
+            server.runCommand("give @a blackhole:gas_canister 3");
+            context.waitTicks(30);
+            context.takeScreenshot("00l_gauge_empty");
+            context.getInput().holdKey(options -> options.keyUse);
+            context.waitTicks(2);
+            context.getInput().releaseKey(options -> options.keyUse);
+            context.waitTicks(14);
+            context.takeScreenshot("00m_reloading");
+            context.waitTicks(30);
+            server.runOnServer(s -> {
+                var player = s.getPlayerList().getPlayers().get(0);
+                int fuel = IncineratorItem.fuel(player.getMainHandItem());
+                if (fuel != 100) throw new AssertionError("not reloaded: " + fuel);
+                int left = player.getInventory().countItem(dev.linkersee.blackhole.lab.LabMobs.CANISTER);
+                if (left != 2) throw new AssertionError("canisters left: " + left);
+            });
+            context.takeScreenshot("00n_loaded");
+
+            // A shot made with the commands.
+            server.runCommand("tp @a 0.5 -59 6 0 5");
+            context.waitTicks(5);
+            context.runOnClient(client -> client.player.connection.sendCommand("cine point"));
+            server.runCommand("tp @a -5 -57 14 -40 15");
+            context.waitTicks(5);
+            context.runOnClient(client -> {
+                client.player.connection.sendCommand("cine fov 45");
+                client.player.connection.sendCommand("cine point 2");
+                client.player.connection.sendCommand("cine save test");
+                client.player.connection.sendCommand("cine load test");
+                client.player.connection.sendCommand("cine play");
+            });
+            context.waitTicks(30);
+            context.runOnClient(client -> {
+                if (!dev.linkersee.lib.Cinematic.playing()) throw new AssertionError("the shot does not play");
+            });
+            context.takeScreenshot("00o_own_shot");
+            context.waitTicks(40);
+            context.runOnClient(client -> {
+                if (dev.linkersee.lib.Cinematic.playing() || client.gui.hud.isHidden()) {
+                    throw new AssertionError("the shot did not end cleanly");
+                }
+            });
             server.runCommand("clear @a");
             context.waitTicks(10);
 

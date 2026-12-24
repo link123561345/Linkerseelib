@@ -34,6 +34,7 @@ public final class BlackHoleClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STARTED.register(HoleRenderer::createTexture);
         FinaleShot.register();
         SanitarRenderer.register();
+        IncineratorClient.register();
         Linkerseelib.register((signals, mixer, dt) -> {
             float amount = pull.update(pressure, dt);
             mixer.request(Channel.FOV_NARROWING, amount * 0.15f);
