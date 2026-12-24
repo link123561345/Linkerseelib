@@ -1,6 +1,7 @@
 package dev.linkersee.blackhole.lab;
 
 import dev.linkersee.blackhole.BlackHoleMod;
+import dev.linkersee.blackhole.Finale;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -66,6 +67,9 @@ public final class TerminalBlockEntity extends BlockEntity {
         player.sendSystemMessage(Component.translatable("blackhole.terminal.start"));
         player.sendSystemMessage(Component.translatable("blackhole.terminal.hint"));
         play(SoundEvents.BEACON_ACTIVATE, 0.6f);
+        // The night shift answers the alarm.
+        LabMobs.spawn(level, LabMobs.SANITAR, worldPosition.offset(-5, 0, -11));
+        LabMobs.spawn(level, LabMobs.BURNER, worldPosition.offset(0, 0, 10));
         setChanged();
     }
 
@@ -129,6 +133,8 @@ public final class TerminalBlockEntity extends BlockEntity {
         finished = true;
         level.setBlock(worldPosition, getBlockState().setValue(TerminalBlock.LIT, false), 3);
         BlackHoleMod.removeNear(level, worldPosition, REACH + 16);
+        // The hatch is straight behind the terminal; the sky above it is where the rest happens.
+        Finale.start(level, worldPosition.offset(0, 0, -19));
         play(SoundEvents.BEACON_DEACTIVATE, 0.5f);
         var advancement = level.getServer().getAdvancements().get(Identifier.fromNamespaceAndPath("blackhole", "new_world"));
         for (ServerPlayer player : nearby(level)) {

@@ -2,7 +2,9 @@ package dev.linkersee.blackhole.lab;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
@@ -51,7 +53,9 @@ public final class LabBuilder {
         var lab = new LabBuilder(level, clip, origin);
         lab.shell();
         lab.furnish();
+        lab.details();
         lab.shaft(surface);
+        lab.staff();
     }
 
     private static boolean inside(int dx, int dz) {
@@ -94,7 +98,9 @@ public final class LabBuilder {
         if (dy == 4) return LabBlocks.RUSTY;
         if (dy == 1 && dz >= 21) return LabBlocks.HAZARD;
         int roll = roll(dx, dy, dz);
-        return roll < 20 ? LabBlocks.CRACKED : roll < 26 ? LabBlocks.RUSTY : LabBlocks.WALL;
+        if (dy == 3 && roll >= 92) return LabBlocks.VENT;
+        if (dy == 2 && roll >= 95) return LabBlocks.STENCIL;
+        return roll < 14 ? LabBlocks.CRACKED : roll < 20 ? LabBlocks.RUSTY : roll < 34 ? LabBlocks.STAINED : LabBlocks.WALL;
     }
 
     private void shell() {
@@ -103,7 +109,9 @@ public final class LabBuilder {
                 if (wall(dx, dz)) {
                     for (int dy = 0; dy <= 5; dy++) set(dx, dy, dz, wallBlock(dx, dy, dz));
                 } else if (inside(dx, dz)) {
-                    set(dx, 0, dz, roll(dx, 0, dz) < 8 ? LabBlocks.RUSTY : LabBlocks.FLOOR);
+                    int ground = roll(dx, 0, dz);
+                    set(dx, 0, dz, ground < 5 ? LabBlocks.RUSTY : ground < 18 ? LabBlocks.STAINED_FLOOR
+                            : ground < 22 ? LabBlocks.GRATE : LabBlocks.FLOOR);
                     for (int dy = 1; dy <= 4; dy++) set(dx, dy, dz, Blocks.AIR);
                     boolean lampSpot = Math.floorMod(dx, 4) == 0 && Math.floorMod(dz, 4) == 2;
                     int roll = roll(dx, 5, dz);
@@ -120,6 +128,7 @@ public final class LabBuilder {
         int floor = roll(dx, 1, dz);
         if (floor < 5) facing(dx, 1, dz, LabBlocks.CABLE, turn);
         else if (floor < 10) facing(dx, 1, dz, LabBlocks.PAPERS, turn);
+        else if (floor < 13) facing(dx, 1, dz, LabBlocks.SHARDS, turn);
         if (roll(dx, 4, dz) < 5) set(dx, 4, dz, LabBlocks.HANGING);
 
         // Posters hang on whatever wall the cell touches.
@@ -129,7 +138,11 @@ public final class LabBuilder {
             if (roll < 16) {
                 set(dx, 2, dz, LabBlocks.POSTER.defaultBlockState()
                         .setValue(FacingBlock.FACING, side.getOpposite())
-                        .setValue(PosterBlock.VARIANT, roll % 4));
+                        .setValue(PosterBlock.VARIANT, roll % 8));
+            } else if (roll < 20) {
+                facing(dx, 2, dz, LabBlocks.FUSE_BOX, side.getOpposite());
+            } else if (roll < 23) {
+                facing(dx, 2, dz, LabBlocks.EXTINGUISHER, side.getOpposite());
             }
             break;
         }
@@ -176,6 +189,68 @@ public final class LabBuilder {
                 }
             }
         }
+    }
+
+    /** The things that make each room a particular room. */
+    private void details() {
+        // Hall: red beacons in the corners, chairs shoved away from the desks, lockers by the door.
+        for (int dx : new int[] {-8, 8}) {
+            set(dx, 4, 6, LabBlocks.WARNING_LAMP);
+            set(dx, 4, 20, LabBlocks.WARNING_LAMP);
+        }
+        facing(-5, 1, 11, LabBlocks.CHAIR, Direction.NORTH);
+        facing(6, 1, 9, LabBlocks.CHAIR, Direction.EAST);
+        facing(-3, 1, 15, LabBlocks.CHAIR, Direction.WEST);
+        facing(2, 1, 17, LabBlocks.CHAIR, Direction.SOUTH);
+        for (int dx : new int[] {-7, -6, -5, 5, 6, 7}) {
+            facing(dx, 1, 6, LabBlocks.LOCKER, Direction.SOUTH);
+            facing(dx, 2, 6, LabBlocks.LOCKER, Direction.SOUTH);
+        }
+        // Pipes run under the ceiling along the hall and the corridor.
+        for (int dz = 6; dz <= 34; dz++) {
+            boolean hall = dz <= 20;
+            facing(hall ? -7 : -1, 4, dz, LabBlocks.PIPE, Direction.NORTH);
+            facing(hall ? 7 : 1, 4, dz, LabBlocks.PIPE, Direction.NORTH);
+        }
+        for (int dz = 24; dz <= 32; dz += 4) set(0, 5, dz, LabBlocks.WARNING_LAMP);
+        // Corridor: a spill and the barrels it came from.
+        set(1, 1, 27, LabBlocks.BARREL);
+        facing(0, 1, 27, LabBlocks.SLUDGE, Direction.EAST);
+        facing(1, 1, 28, LabBlocks.SLUDGE, Direction.NORTH);
+        // Archive: dead screens on the far wall, crates of samples in the corner.
+        for (int dz = 11; dz <= 14; dz++) {
+            facing(-20, 2, dz, LabBlocks.BROKEN_SCREEN, Direction.EAST);
+            facing(-20, 3, dz, LabBlocks.BROKEN_SCREEN, Direction.EAST);
+        }
+        for (int[] at : new int[][] {{-19, 1, 8}, {-18, 1, 8}, {-19, 2, 8}, {-19, 1, 9}, {-19, 1, 17}, {19, 1, 17}, {18, 1, 17}}) {
+            set(at[0], at[1], at[2], LabBlocks.CRATE);
+        }
+        // Containment: leaking barrels.
+        for (int[] at : new int[][] {{19, 8}, {19, 9}, {18, 8}}) set(at[0], 1, at[1], LabBlocks.BARREL);
+        facing(17, 1, 8, LabBlocks.SLUDGE, Direction.WEST);
+        facing(14, 1, 12, LabBlocks.SLUDGE, Direction.SOUTH);
+        // Data centre: a grated aisle between the banks and screens at the far end.
+        for (int dz = 37; dz <= 45; dz++) {
+            for (int dx = -1; dx <= 1; dx++) set(dx, 0, dz, LabBlocks.GRATE);
+        }
+        for (int dx = -3; dx <= 3; dx++) facing(dx, 3, 48, LabBlocks.BROKEN_SCREEN, Direction.NORTH);
+        set(-8, 4, 35, LabBlocks.WARNING_LAMP);
+        set(8, 4, 35, LabBlocks.WARNING_LAMP);
+    }
+
+    private void staff() {
+        if (!(level instanceof ServerLevelAccessor world)) return;
+        mob(world, LabMobs.SANITAR, -15, 12);
+        mob(world, LabMobs.SANITAR, 15, 13);
+        mob(world, LabMobs.SANITAR, 0, 31);
+        mob(world, LabMobs.BURNER, -5, 41);
+        mob(world, LabMobs.BURNER, 5, 41);
+    }
+
+    private void mob(ServerLevelAccessor world, EntityType<Sanitar> type, int dx, int dz) {
+        var pos = new BlockPos(x + dx, y + 1, z + dz);
+        // Only the pass over this chunk may place it, or generation would make copies.
+        if (clip == null || clip.isInside(pos)) LabMobs.spawn(world, type, pos);
     }
 
     /** A ladder up to a hatch in the ground. */

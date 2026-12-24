@@ -1,6 +1,7 @@
 package dev.linkersee.blackhole.test;
 
 import dev.linkersee.blackhole.lab.LabBlocks;
+import dev.linkersee.blackhole.lab.Sanitar;
 import dev.linkersee.blackhole.lab.TerminalBlockEntity;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -28,7 +29,45 @@ public class LabTest implements FabricClientGameTest {
             if (!known) throw new AssertionError("the lab structure did not load");
             server.runCommand("place structure blackhole:lab 320 -60 320");
             server.runCommand("blackhole lab 0 -60 0");
-            context.waitTicks(20);
+            context.waitTicks(5);
+            server.runOnServer(s -> {
+                var staff = s.overworld().getEntitiesOfClass(Sanitar.class, new net.minecraft.world.phys.AABB(-25, -62, -5, 25, -50, 50));
+                if (staff.size() != 5) throw new AssertionError("staff: " + staff.size());
+                if (staff.stream().filter(m -> m.burner() && !m.getMainHandItem().isEmpty()).count() != 2) {
+                    throw new AssertionError("burners are not armed");
+                }
+            });
+            server.runCommand("kill @e[type=blackhole:sanitar]");
+            server.runCommand("kill @e[type=blackhole:sanitar_burner]");
+            context.waitTicks(30);
+
+            // Posed staff, so their models can be looked at.
+            server.runCommand("summon blackhole:sanitar -1.2 -59 11 {NoAI:1b,Rotation:[180f,0f],Tags:[\"pose\"]}");
+            server.runCommand("summon blackhole:sanitar_burner 1.2 -59 11 {NoAI:1b,Rotation:[180f,0f],Tags:[\"pose\"],"
+                    + "equipment:{mainhand:{id:\"blackhole:incinerator\",count:1}}}");
+            view(context, server, 0.5, 1.0, 8.4, 0, 8, "00c_staff");
+            view(context, server, 3.6, 1.0, 9.0, 55, 8, "00d_staff_side");
+            server.runCommand("kill @e[tag=pose]");
+            context.waitTicks(25);
+            view(context, server, 0.5, 1.5, 22.5, 0, 5, "00e_corridor");
+            view(context, server, -14.5, 1.5, 12.5, 90, -5, "00f_screens");
+
+            // A live burner and the player's own incinerator.
+            server.runCommand("tp @a 0.5 -59 8.5 0 0");
+            server.runCommand("summon blackhole:sanitar_burner 0.5 -59 13 {equipment:{mainhand:{id:\"blackhole:incinerator\",count:1}}}");
+            context.waitTicks(32);
+            context.takeScreenshot("00g_burner_fires");
+            server.runCommand("kill @e[type=blackhole:sanitar]");
+            server.runCommand("kill @e[type=blackhole:sanitar_burner]");
+            server.runCommand("item replace entity @a weapon.mainhand with blackhole:incinerator");
+            context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
+            context.waitTicks(30);
+            context.getInput().holdKey(options -> options.keyUse);
+            context.waitTicks(12);
+            context.takeScreenshot("00h_player_fires");
+            context.getInput().releaseKey(options -> options.keyUse);
+            server.runCommand("clear @a");
+            context.waitTicks(10);
 
             view(context, server, 0.5, 2.5, 7.5, 0, 8, "01_hall");
             view(context, server, 0.5, 2.5, 15.5, 0, 15, "02_terminal");
@@ -43,6 +82,8 @@ public class LabTest implements FabricClientGameTest {
                 terminal.use(s.getPlayerList().getPlayers().get(0));
                 if (terminal.racksLeft() != 32) throw new AssertionError("racks: " + terminal.racksLeft());
             });
+            server.runCommand("kill @e[type=blackhole:sanitar]");
+            server.runCommand("kill @e[type=blackhole:sanitar_burner]");
             context.waitTicks(30);
             view(context, server, 0.5, 1.5, 4.5, 0, 0, "06a_ignition");
             context.waitTicks(30);
@@ -57,7 +98,8 @@ public class LabTest implements FabricClientGameTest {
                     if (s.overworld().getBlockState(pos).is(LabBlocks.SERVER)) s.overworld().destroyBlock(pos, false);
                 }
             });
-            context.waitTicks(40);
+            // Let the ending play out.
+            context.waitTicks(340);
             context.takeScreenshot("08_reward");
             server.runOnServer(s -> {
                 var player = s.getPlayerList().getPlayers().get(0);
@@ -109,6 +151,31 @@ public class LabTest implements FabricClientGameTest {
             server.runCommand("tp @a " + x + " " + (terminal.getY() + 0.5) + " " + (z + 8) + " 0 8");
             context.waitTicks(40);
             context.takeScreenshot("00b_underground");
+
+            // The whole ending, over real ground.
+            server.runCommand("gamemode survival @a");
+            server.runCommand("time set 13000");
+            server.runCommand("tp @a " + x + " " + terminal.getY() + " " + (terminal.getZ() - 4) + " 0 10");
+            context.waitTicks(20);
+            server.runOnServer(s -> ((TerminalBlockEntity) s.overworld().getBlockEntity(terminal))
+                    .use(s.getPlayerList().getPlayers().get(0)));
+            server.runCommand("kill @e[type=blackhole:sanitar]");
+            server.runCommand("kill @e[type=blackhole:sanitar_burner]");
+            context.waitTicks(20);
+            server.runOnServer(s -> {
+                for (BlockPos pos : BlockPos.betweenClosed(terminal.offset(-8, 0, 16), terminal.offset(8, 1, 28))) {
+                    if (s.overworld().getBlockState(pos).is(LabBlocks.SERVER)) s.overworld().destroyBlock(pos, false);
+                }
+            });
+            int[] moments = {12, 26, 55, 90, 125, 160, 200, 232, 250, 310};
+            int now = 0;
+            // The terminal notices within half a second.
+            context.waitTicks(10);
+            for (int i = 0; i < moments.length; i++) {
+                context.waitTicks(moments[i] - now);
+                now = moments[i];
+                context.takeScreenshot("10_" + (char) ('a' + i) + "_finale_" + moments[i]);
+            }
         }
     }
 

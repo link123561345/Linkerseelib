@@ -44,6 +44,25 @@ public final class LabBlocks {
     public static final Block HANGING = block("cable_hanging", HangingBlock::new, thin().noCollision().strength(0.2f));
     public static final Block POSTER = block("poster", PosterBlock::new, thin().noCollision().strength(0.2f));
 
+    public static final Block STAINED = block("lab_wall_stained", Block::new, solid());
+    public static final Block STENCIL = block("lab_wall_stencil", Block::new, solid());
+    public static final Block STAINED_FLOOR = block("lab_floor_stained", Block::new, solid());
+    public static final Block GRATE = block("floor_grate", Block::new, solid());
+    public static final Block VENT = block("vent", Block::new, solid());
+    public static final Block WARNING_LAMP = block("warning_lamp", Block::new,
+            solid().sound(SoundType.GLASS).lightLevel(s -> 9));
+    public static final Block CRATE = block("sample_crate", Block::new, solid().strength(1).sound(SoundType.WOOD));
+    public static final Block BROKEN_SCREEN = block("broken_screen", FacingBlock::new, solid());
+    public static final Block LOCKER = block("locker", FacingBlock::new, solid());
+    public static final Block BARREL = block("toxic_barrel", ShapedBlock.of(2, 0, 2, 14, 16, 14),
+            thin().strength(1).sound(SoundType.METAL).lightLevel(s -> 4));
+    public static final Block CHAIR = block("chair", ShapedBlock.of(3, 0, 3, 13, 16, 13), thin().strength(0.8f).sound(SoundType.METAL));
+    public static final Block PIPE = block("pipe", ShapedBlock.of(4, 8, 0, 12, 16, 16), thin().strength(1).sound(SoundType.METAL));
+    public static final Block FUSE_BOX = block("fuse_box", WallBlockFlat::new, thin().noCollision().strength(0.5f));
+    public static final Block EXTINGUISHER = block("extinguisher", WallBlockFlat::new, thin().noCollision().strength(0.3f));
+    public static final Block SHARDS = block("glass_shards", FlatBlock::new, thin().noCollision().strength(0.1f));
+    public static final Block SLUDGE = block("sludge", FlatBlock::new, thin().noCollision().strength(0.1f).lightLevel(s -> 3));
+
     public static final Item ARTIFACT = item("hole_artifact", ArtifactItem::new,
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
@@ -60,6 +79,7 @@ public final class LabBlocks {
                 .icon(() -> new ItemStack(ARTIFACT))
                 .displayItems((parameters, output) -> TAB.forEach(output::accept))
                 .build());
+        LabMobs.register();
         LabStructure.register();
     }
 
@@ -82,7 +102,7 @@ public final class LabBlocks {
         return block;
     }
 
-    private static Item item(String name, Function<Item.Properties, Item> make, Item.Properties properties) {
+    static Item item(String name, Function<Item.Properties, Item> make, Item.Properties properties) {
         var key = ResourceKey.create(Registries.ITEM, id(name));
         Item item = Registry.register(BuiltInRegistries.ITEM, key, make.apply(properties.setId(key)));
         TAB.add(item);

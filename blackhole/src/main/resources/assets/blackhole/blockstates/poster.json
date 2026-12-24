@@ -16,6 +16,22 @@
    "model": "blackhole:block/poster_3",
    "y": 0
   },
+  "facing=north,variant=4": {
+   "model": "blackhole:block/poster_4",
+   "y": 0
+  },
+  "facing=north,variant=5": {
+   "model": "blackhole:block/poster_5",
+   "y": 0
+  },
+  "facing=north,variant=6": {
+   "model": "blackhole:block/poster_6",
+   "y": 0
+  },
+  "facing=north,variant=7": {
+   "model": "blackhole:block/poster_7",
+   "y": 0
+  },
   "facing=east,variant=0": {
    "model": "blackhole:block/poster_0",
    "y": 90
@@ -30,6 +46,22 @@
   },
   "facing=east,variant=3": {
    "model": "blackhole:block/poster_3",
+   "y": 90
+  },
+  "facing=east,variant=4": {
+   "model": "blackhole:block/poster_4",
+   "y": 90
+  },
+  "facing=east,variant=5": {
+   "model": "blackhole:block/poster_5",
+   "y": 90
+  },
+  "facing=east,variant=6": {
+   "model": "blackhole:block/poster_6",
+   "y": 90
+  },
+  "facing=east,variant=7": {
+   "model": "blackhole:block/poster_7",
    "y": 90
   },
   "facing=south,variant=0": {
@@ -48,6 +80,22 @@
    "model": "blackhole:block/poster_3",
    "y": 180
   },
+  "facing=south,variant=4": {
+   "model": "blackhole:block/poster_4",
+   "y": 180
+  },
+  "facing=south,variant=5": {
+   "model": "blackhole:block/poster_5",
+   "y": 180
+  },
+  "facing=south,variant=6": {
+   "model": "blackhole:block/poster_6",
+   "y": 180
+  },
+  "facing=south,variant=7": {
+   "model": "blackhole:block/poster_7",
+   "y": 180
+  },
   "facing=west,variant=0": {
    "model": "blackhole:block/poster_0",
    "y": 270
@@ -62,6 +110,22 @@
   },
   "facing=west,variant=3": {
    "model": "blackhole:block/poster_3",
+   "y": 270
+  },
+  "facing=west,variant=4": {
+   "model": "blackhole:block/poster_4",
+   "y": 270
+  },
+  "facing=west,variant=5": {
+   "model": "blackhole:block/poster_5",
+   "y": 270
+  },
+  "facing=west,variant=6": {
+   "model": "blackhole:block/poster_6",
+   "y": 270
+  },
+  "facing=west,variant=7": {
+   "model": "blackhole:block/poster_7",
    "y": 270
   }
  }

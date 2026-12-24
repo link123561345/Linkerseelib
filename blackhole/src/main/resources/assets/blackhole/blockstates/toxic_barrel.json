@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "blackhole:block/toxic_barrel",
+   "y": 0
+  },
+  "facing=east": {
+   "model": "blackhole:block/toxic_barrel",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "blackhole:block/toxic_barrel",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "blackhole:block/toxic_barrel",
+   "y": 270
+  }
+ }
+}

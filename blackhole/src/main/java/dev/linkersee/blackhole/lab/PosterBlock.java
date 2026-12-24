@@ -12,7 +12,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A sheet on the wall behind it; FACING points away from the wall. */
 final class PosterBlock extends FacingBlock {
-    static final IntegerProperty VARIANT = IntegerProperty.create("variant", 0, 3);
+    static final IntegerProperty VARIANT = IntegerProperty.create("variant", 0, 7);
 
     PosterBlock(Properties properties) {
         super(properties);
@@ -25,7 +25,7 @@ final class PosterBlock extends FacingBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return super.getStateForPlacement(context).setValue(VARIANT, context.getLevel().getRandom().nextInt(4));
+        return super.getStateForPlacement(context).setValue(VARIANT, context.getLevel().getRandom().nextInt(8));
     }
 
     @Override

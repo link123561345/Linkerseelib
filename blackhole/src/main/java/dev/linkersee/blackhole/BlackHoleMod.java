@@ -31,6 +31,9 @@ public final class BlackHoleMod implements ModInitializer {
     public void onInitialize() {
         LabBlocks.register();
         PayloadTypeRegistry.clientboundPlay().register(HoleSync.TYPE, HoleSync.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(FinaleSync.TYPE, FinaleSync.CODEC);
+        ServerTickEvents.END_LEVEL_TICK.register(Finale::tick);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> Finale.cancel());
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(
                 Commands.literal("blackhole")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -56,6 +59,10 @@ public final class BlackHoleMod implements ModInitializer {
                                     LabBuilder.build(c.getSource().getLevel(), null, floor, floor.getY());
                                     return 1;
                                 })))
+                        .then(Commands.literal("finale").executes(c -> {
+                            Finale.start(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()));
+                            return 1;
+                        }))
                         .then(Commands.literal("clear").executes(c -> {
                             clear();
                             return 1;
@@ -71,6 +78,13 @@ public final class BlackHoleMod implements ModInitializer {
         if (active.size() >= MAX_ACTIVE) return false;
         active.add(new BlackHole(++nextId, level, centre, radius, ticks, blocks));
         return true;
+    }
+
+    /** A hole for show: it pulls nothing and does not count against the limit. */
+    public static void spawnSky(ServerLevel level, Vec3 centre, float radius, int ticks) {
+        var hole = new BlackHole(++nextId, level, centre, radius, ticks, false);
+        hole.harmless = true;
+        active.add(hole);
     }
 
     public static int holesNear(ServerLevel level, BlockPos pos, int reach) {

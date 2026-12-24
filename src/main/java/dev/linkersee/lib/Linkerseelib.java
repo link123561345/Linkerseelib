@@ -37,6 +37,7 @@ public final class Linkerseelib implements ClientModInitializer {
     public void onInitializeClient() {
         config = Config.load(FabricLoader.getInstance().getConfigDir().resolve("linkerseelib.json"));
         ClientTickEvents.END_CLIENT_TICK.register(Linkerseelib::tick);
+        Cinematic.register();
     }
 
     private static void tick(Minecraft client) {

@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "blackhole:block/fuse_box",
+   "y": 0
+  },
+  "facing=east": {
+   "model": "blackhole:block/fuse_box",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "blackhole:block/fuse_box",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "blackhole:block/fuse_box",
+   "y": 270
+  }
+ }
+}

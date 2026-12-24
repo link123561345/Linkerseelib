@@ -1,5 +1,6 @@
 package dev.linkersee.blackhole;
 
+import dev.linkersee.blackhole.lab.Sanitar;
 import dev.linkersee.blackhole.mixin.EntityAccess;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -29,6 +30,8 @@ final class BlackHole {
     private final int lifetime;
     private final boolean grief;
     private int age;
+    /** A hole that is only there to be looked at. */
+    boolean harmless;
 
     BlackHole(int id, ServerLevel level, Vec3 centre, float radius, int lifetime, boolean grief) {
         this.id = id;
@@ -52,7 +55,7 @@ final class BlackHole {
         float left = Math.min(1, (lifetime - age) / (float) COLLAPSE_TICKS);
         // Nothing is pulled in before the hole has formed.
         float formed = Math.min(1, age / 40f);
-        pull(formed * (1 + (1 - left) * 1.5));
+        if (!harmless) pull(formed * (1 + (1 - left) * 1.5));
         if (grief && age % 4 == 0 && age > 40 && left == 1) tearBlock();
         return true;
     }
@@ -75,7 +78,8 @@ final class BlackHole {
     private void pull(double boost) {
         double range = radius * 8;
         for (Entity entity : level.getEntities((Entity) null, AABB.ofSize(centre, range * 2, range * 2, range * 2))) {
-            if (entity.isSpectator()) continue;
+            // The suits are weighted: the staff worked next to these for years.
+            if (entity.isSpectator() || entity instanceof Sanitar) continue;
             if (entity instanceof Player player && player.getAbilities().instabuild) continue;
             Vec3 to = centre.subtract(entity.getBoundingBox().getCenter());
             double distance = to.length();

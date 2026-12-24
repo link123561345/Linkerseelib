@@ -3,10 +3,10 @@
   "id": "blackhole",
   "version": "${version}",
   "name": "Black Hole",
-  "description": "/blackhole spawn: a black hole that bends light, pulls, collapses and bursts.",
+  "description": "Black holes, an abandoned research laboratory, its sanitars and what happens when you shut it down.",
   "license": "MIT",
   "environment": "*",
   "entrypoints": { "main": ["dev.linkersee.blackhole.BlackHoleMod"], "client": ["dev.linkersee.blackhole.BlackHoleClient"] },
   "mixins": ["blackhole.mixins.json"],
-  "depends": { "minecraft": "~26.3", "linkerseelib": ">=0.5.0", "fabric-api": "*" }
+  "depends": { "minecraft": "~26.3", "linkerseelib": ">=0.6.0", "fabric-api": "*" }
 }

@@ -32,6 +32,8 @@ public final class BlackHoleClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(HoleSync.TYPE, (sync, context) -> receive(sync));
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ClientLifecycleEvents.CLIENT_STARTED.register(HoleRenderer::createTexture);
+        FinaleShot.register();
+        SanitarRenderer.register();
         Linkerseelib.register((signals, mixer, dt) -> {
             float amount = pull.update(pressure, dt);
             mixer.request(Channel.FOV_NARROWING, amount * 0.15f);

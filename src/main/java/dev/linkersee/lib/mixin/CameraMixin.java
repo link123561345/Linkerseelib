@@ -1,9 +1,11 @@
 package dev.linkersee.lib.mixin;
 
 import dev.linkersee.lib.Channel;
+import dev.linkersee.lib.Cinematic;
 import dev.linkersee.lib.Linkerseelib;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,6 +25,12 @@ abstract class CameraMixin {
     @Shadow
     public abstract float xRot();
 
+    @Shadow
+    protected abstract void setPosition(Vec3 position);
+
+    @Shadow
+    private boolean detached;
+
     @Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
     private void linkerseelib$narrow(float partialTick, CallbackInfoReturnable<Float> cir) {
         float amount = Linkerseelib.mixer().value(Channel.FOV_NARROWING, partialTick);
@@ -32,6 +40,13 @@ abstract class CameraMixin {
     @Inject(method = "update", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/Camera;alignWithEntity(F)V", shift = At.Shift.AFTER))
     private void linkerseelib$shake(DeltaTracker delta, CallbackInfo ci) {
+        Cinematic.Frame frame = Cinematic.frame(delta.getGameTimeDeltaPartialTick(false));
+        if (frame != null) {
+            setPosition(frame.position());
+            setRotation(frame.yaw(), frame.pitch());
+            // A detached camera draws the player's own body and no first-person hand.
+            detached = true;
+        }
         float amount = Linkerseelib.mixer().value(Channel.SHAKE);
         if (amount <= 0) return;
         // Two unrelated frequencies keep the tremor from reading as a loop.
