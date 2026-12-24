@@ -42,8 +42,13 @@ public class LabTest implements FabricClientGameTest {
                 terminal.use(s.getPlayerList().getPlayers().get(0));
                 if (terminal.racksLeft() != 32) throw new AssertionError("racks: " + terminal.racksLeft());
             });
-            context.waitTicks(240);
-            view(context, server, 0.5, 2.5, 7.5, 0, 5, "06_holes");
+            context.waitTicks(30);
+            view(context, server, 0.5, 1.5, 4.5, 0, 0, "06a_ignition");
+            context.waitTicks(30);
+            view(context, server, 0.5, 1.5, 5.5, 0, 0, "06b_stable");
+            view(context, server, 0.5, 1.5, 7.5, 0, 0, "06c_near");
+            context.waitTicks(140);
+            view(context, server, -6.5, 2.0, 7.5, -30, 8, "06d_hall_later");
             view(context, server, 0.5, 1.5, 36.5, 0, 8, "07_datacentre_live");
 
             server.runOnServer(s -> {

@@ -98,6 +98,14 @@ public final class TerminalBlockEntity extends BlockEntity {
     /** Somewhere in the laboratory with room around it, and not on top of anyone. */
     private void spawnHole(ServerLevel level) {
         var random = level.getRandom();
+        // The first one opens over the middle of the hall, where whoever pressed the key can watch it ignite.
+        if (age < 90) {
+            BlockPos stage = worldPosition.offset(0, 1, -8);
+            if (roomy(level, stage)) {
+                BlackHoleMod.spawn(level, Vec3.atCenterOf(stage).add(0, 0.3, 0), 0.85f, 600, false);
+                return;
+            }
+        }
         for (int attempt = 0; attempt < 200; attempt++) {
             BlockPos at = worldPosition.offset(random.nextInt(29) - 14, 1, random.nextInt(29) - 14);
             if (!roomy(level, at)) continue;
