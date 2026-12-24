@@ -15,6 +15,7 @@ public class LabTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        naturalGeneration(context);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             var server = world.getServer();
             server.runCommand("gamemode survival @a");
@@ -69,6 +70,45 @@ public class LabTest implements FabricClientGameTest {
             context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
             context.waitTicks(10);
             context.takeScreenshot("09_artifact");
+        }
+    }
+
+    /** In an ordinary world: find a laboratory the generator placed by itself and look at it. */
+    private static void naturalGeneration(ClientGameTestContext context) {
+        try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).create()) {
+            var server = world.getServer();
+            server.runCommand("gamemode spectator @a");
+            server.runCommand("time set noon");
+            BlockPos found = server.computeOnServer(s -> {
+                var level = s.overworld();
+                var lab = s.registryAccess().lookupOrThrow(Registries.STRUCTURE)
+                        .get(Identifier.fromNamespaceAndPath("blackhole", "lab")).orElseThrow();
+                var hit = level.getChunkSource().getGenerator().findNearestMapStructure(
+                        level, net.minecraft.core.HolderSet.direct(lab), BlockPos.ZERO, 100, false);
+                if (hit == null) throw new AssertionError("no laboratory generates near spawn");
+                return hit.getFirst();
+            });
+            int x = (found.getX() >> 4 << 4) + 8;
+            int z = (found.getZ() >> 4 << 4) + 8;
+            server.runCommand("tp @a " + x + " 200 " + z);
+            context.waitTicks(200);
+            BlockPos terminal = server.computeOnServer(s -> {
+                var level = s.overworld();
+                for (int y = level.getMinY(); y < 200; y++) {
+                    BlockPos at = new BlockPos(x, y, z + 19);
+                    if (level.getBlockState(at).is(LabBlocks.TERMINAL)) return at;
+                }
+                throw new AssertionError("no terminal under " + x + " " + z);
+            });
+            int surface = server.computeOnServer(s -> s.overworld().getHeight(
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + 2, z + 2));
+            System.out.println("LabTest: natural lab " + x + " " + z + ", terminal y " + terminal.getY() + ", surface " + surface);
+            server.runCommand("tp @a " + x + " " + (surface + 5) + " " + (z + 8) + " 180 35");
+            context.waitTicks(100);
+            context.takeScreenshot("00a_entrance");
+            server.runCommand("tp @a " + x + " " + (terminal.getY() + 0.5) + " " + (z + 8) + " 0 8");
+            context.waitTicks(40);
+            context.takeScreenshot("00b_underground");
         }
     }
 

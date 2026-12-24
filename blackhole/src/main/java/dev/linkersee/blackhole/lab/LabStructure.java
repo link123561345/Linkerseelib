@@ -45,6 +45,8 @@ public final class LabStructure extends Structure {
         int z = context.chunkPos().getMinBlockZ() + 8;
         int surface = context.chunkGenerator().getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG,
                 context.heightAccessor(), context.randomState());
+        // Dry land only: a hatch on the sea bed would flood the whole laboratory.
+        if (surface < context.chunkGenerator().getSeaLevel()) return Optional.empty();
         BlockPos origin = new BlockPos(x, floorFor(surface, context.heightAccessor().getMinY()), z);
         return Optional.of(new GenerationStub(origin, builder -> builder.addPiece(new Piece(origin, surface))));
     }
