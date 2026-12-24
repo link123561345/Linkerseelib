@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.Vec3;
 
 /** Keeps the holes the server told us about, ages them, and plays what each moment sounds like. */
@@ -61,6 +62,21 @@ public final class BlackHoleClient implements ClientModInitializer {
         }
     }
 
+    /** Motes circling in towards the horizon. */
+    private static void swirl(Minecraft minecraft, HoleView hole) {
+        if (hole.age < 40) return;
+        var random = minecraft.level.getRandom();
+        for (int i = 0; i < 2; i++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double orbit = hole.radius * (2 + random.nextDouble() * 2.5);
+            double cos = Math.cos(angle);
+            double sin = Math.sin(angle);
+            minecraft.level.addParticle(ParticleTypes.ELECTRIC_SPARK, hole.pos.x + cos * orbit,
+                    hole.pos.y + (random.nextDouble() - 0.5) * hole.radius, hole.pos.z + sin * orbit,
+                    (-sin - cos * 0.6) * 1.5, 0, (cos - sin * 0.6) * 1.5);
+        }
+    }
+
     private void tick(Minecraft minecraft) {
         if (minecraft.level != level) {
             HOLES.clear();
@@ -81,7 +97,8 @@ public final class BlackHoleClient implements ClientModInitializer {
                 continue;
             }
             double distance = minecraft.player.position().distanceTo(hole.pos);
-            float near = (float) Math.clamp(1 - distance / (hole.radius * 14), 0, 1);
+            float near = (float) Math.clamp(1 - distance / Math.max(hole.radius * 14, 14), 0, 1);
+            if (!hole.burst()) swirl(minecraft, hole);
             float collapse = Math.clamp(1 - (hole.lifetime - hole.age) / (float) BlackHole.COLLAPSE_TICKS, 0, 1);
             float strength = hole.burst()
                     ? (float) Math.exp(-(hole.age - hole.lifetime) / 14f) * Math.min(1, near * 3)

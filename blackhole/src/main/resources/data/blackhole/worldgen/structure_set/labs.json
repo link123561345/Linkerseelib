@@ -1,0 +1,14 @@
+{
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 28,
+  "separation": 10,
+  "salt": 918273645
+ },
+ "structures": [
+  {
+   "structure": "blackhole:lab",
+   "weight": 1
+  }
+ ]
+}

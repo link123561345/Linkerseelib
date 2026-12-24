@@ -1,0 +1,29 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "blackhole:block/papers",
+  "t": "blackhole:block/papers"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0.2,
+    0
+   ],
+   "to": [
+    16,
+    0.2,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#t"
+    },
+    "down": {
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}

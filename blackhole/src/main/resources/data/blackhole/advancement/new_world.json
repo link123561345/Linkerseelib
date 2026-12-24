@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "blackhole:hole_artifact"
+  },
+  "title": "New World",
+  "description": {
+   "translate": "advancement.blackhole.new_world.description"
+  },
+  "frame": "challenge",
+  "background": "minecraft:gui/advancements/backgrounds/end",
+  "show_toast": true,
+  "announce_to_chat": true
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ }
+}

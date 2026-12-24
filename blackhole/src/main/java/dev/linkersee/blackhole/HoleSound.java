@@ -1,5 +1,6 @@
 package dev.linkersee.blackhole;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -39,7 +40,10 @@ final class HoleSound extends AbstractTickableSoundInstance {
         }
         float collapse = Math.clamp(1 - (hole.lifetime - hole.age) / (float) BlackHole.COLLAPSE_TICKS, 0, 1);
         volume = Math.max(1, hole.radius * 2) * HoleView.smooth((hole.age - 20) / 40f);
-        pitch = 1 + collapse * collapse * 0.9f;
+        // The drone climbs as the listener gets closer.
+        var player = Minecraft.getInstance().player;
+        float near = player == null ? 0 : (float) Math.clamp(1 - player.position().distanceTo(hole.pos) / 16, 0, 1);
+        pitch = 0.8f + 0.35f * near + collapse * collapse * 0.9f;
     }
 
     @Override

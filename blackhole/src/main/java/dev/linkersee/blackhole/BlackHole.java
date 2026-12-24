@@ -57,6 +57,10 @@ final class BlackHole {
         return true;
     }
 
+    boolean isNear(ServerLevel world, BlockPos pos, int reach) {
+        return world == level && centre.distanceTo(Vec3.atCenterOf(pos)) < reach;
+    }
+
     void remove() {
         sync(0);
     }
@@ -76,7 +80,7 @@ final class BlackHole {
             Vec3 to = centre.subtract(entity.getBoundingBox().getCenter());
             double distance = to.length();
             if (distance > range) continue;
-            if (distance < radius * 1.2) {
+            if (Math.sqrt(entity.getBoundingBox().distanceToSqr(centre)) < radius * 0.9) {
                 swallow(entity);
                 continue;
             }

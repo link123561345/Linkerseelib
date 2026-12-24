@@ -1,0 +1,6 @@
+{
+ "model": {
+  "type": "minecraft:model",
+  "model": "blackhole:block/server_rack_live"
+ }
+}
