@@ -63,6 +63,7 @@ public final class LabBuilder {
         var inside = new LabBuilder(layout, room, new Canvas(level, clip, centre, room.turns()));
         inside.furnish();
         inside.tear();
+        inside.props();
         inside.staff();
     }
 
@@ -120,7 +121,13 @@ public final class LabBuilder {
                 boolean wall = Math.abs(dx) > h || Math.abs(dz) > h;
                 if (wall) {
                     boolean gap = doorway(dx, dz);
+                    var lock = layout.lock(room);
                     for (int dy = 0; dy <= 5; dy++) {
+                        if (gap && lock != null && dy >= 1 && dy <= 3) {
+                            set(dx, dy, dz, LabGear.BULKHEAD.defaultBlockState().setValue(BulkheadBlock.LOCK, lock));
+                            if (lock == BulkheadBlock.Lock.CODE) code(dx, dy, dz, layout.code(room));
+                            continue;
+                        }
                         set(dx, dy, dz, gap && dy == 0 ? LabBlocks.FLOOR.defaultBlockState()
                                 : gap && dy <= 3 ? Blocks.AIR.defaultBlockState() : wallBlock(dx, dy, dz).defaultBlockState());
                     }
@@ -137,7 +144,7 @@ public final class LabBuilder {
             }
         }
         for (Side side : new Side[] {Side.EAST, Side.SOUTH}) {
-            if (!room.doors()[side.ordinal()]) continue;
+            if (!room.doors()[side.ordinal()] || layout.lock(room) != null) continue;
             // A post and a pair of leaves in the three-wide doorway.
             Direction facing = side == Side.EAST ? Direction.EAST : Direction.SOUTH;
             for (int across = -1; across <= 1; across++) {
@@ -462,6 +469,66 @@ public final class LabBuilder {
                 int roll = canvas.roll(dx, 7, dz);
                 if (roll < 45) set(dx, 2 + roll % 3, dz, roll < 25 ? LabBlocks.ANOMALY : floorBlock(dx, dz));
             }
+        }
+    }
+
+    private void code(int dx, int dy, int dz, int code) {
+        BlockPos pos = canvas.at(dx, dy, dz);
+        if (canvas.owns(pos) && canvas.level().getBlockEntity(pos) instanceof LabData data) data.setCode(code);
+    }
+
+    /**
+     * What the story leaves lying about, laid last so nothing covers it. The two spots are beside the clear cross,
+     * which keeps them in reach in every kind of room.
+     */
+    private void props() {
+        for (var placed : layout.props()) {
+            if (!placed.room().equals(room)) continue;
+            int dx = placed.spot() == 0 ? 2 : -2;
+            int dz = 2;
+            set(dx, 0, dz, LabBlocks.HAZARD);
+            for (int dy = 1; dy <= 3; dy++) set(dx, dy, dz, Blocks.AIR);
+            switch (placed.prop()) {
+                case BLUE_CARD -> keep(dx, dz, LabGear.BLUE_CARD);
+                case YELLOW_CARD -> keep(dx, dz, LabGear.YELLOW_CARD);
+                case SUIT -> keep(dx, dz, LabGear.SUIT);
+                case NOTE -> {
+                    set(dx, 1, dz, LabGear.NOTE.defaultBlockState().setValue(NoteBlock.NUMBER, placed.number()));
+                    if (placed.number() >= 4) {
+                        var halls = layout.rooms(Type.DATACENTRE);
+                        code(dx, 1, dz, layout.code(halls.get(placed.number() == 4 ? 1 : 3)));
+                    }
+                }
+                case TAPE -> set(dx, 1, dz, LabGear.RECORDER.defaultBlockState().setValue(NoteBlock.NUMBER, placed.number()));
+            }
+        }
+        if (room.type() == Type.MEDBAY || room.type() == Type.ENTRANCE) {
+            // The decontamination chamber: a lit pad to stand on, behind glass.
+            int cz = -room.half() + 1;
+            int cx = room.type() == Type.MEDBAY ? -3 : 3;
+            for (int ax = 0; ax <= 1; ax++) {
+                for (int az = 0; az <= 1; az++) set(cx + ax * Integer.signum(cx), 0, cz + az, LabGear.DECON);
+            }
+            for (int dy = 1; dy <= 3; dy++) {
+                set(cx - Integer.signum(cx), dy, cz, LabBlocks.GLASS);
+                set(cx - Integer.signum(cx), dy, cz + 1, LabBlocks.GLASS);
+                for (int ax = 0; ax <= 1; ax++) {
+                    for (int az = 0; az <= 1; az++) set(cx + ax * Integer.signum(cx), dy, cz + az, Blocks.AIR);
+                }
+            }
+        }
+        // A seam of the strange stone by the plates, whatever kind the laboratory is.
+        if (room.type() == Type.CONTAINMENT || room.type() == Type.REACTOR) {
+            set(room.half(), 1, room.half() - 2, LabBlocks.ANOMALY);
+            set(room.half(), 1, room.half() - 3, LabBlocks.ANOMALY);
+        }
+    }
+
+    private void keep(int dx, int dz, net.minecraft.world.item.Item item) {
+        set(dx, 1, dz, Blocks.CHEST);
+        BlockPos pos = canvas.at(dx, 1, dz);
+        if (canvas.owns(pos) && canvas.level().getBlockEntity(pos) instanceof RandomizableContainerBlockEntity box) {
+            box.setItem(13, new net.minecraft.world.item.ItemStack(item));
         }
     }
 

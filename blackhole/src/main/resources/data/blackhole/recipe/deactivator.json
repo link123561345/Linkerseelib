@@ -1,0 +1,11 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "ingredients": [
+  "blackhole:mystery_stone",
+  "minecraft:glass_bottle",
+  "minecraft:redstone"
+ ],
+ "result": {
+  "id": "blackhole:deactivator"
+ }
+}

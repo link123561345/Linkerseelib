@@ -33,8 +33,40 @@ import net.minecraft.world.level.ServerLevelAccessor;
  * and sprays fire, raising its weapon first so there is time to move.
  */
 public final class Sanitar extends Monster {
+    private Scientist powers;
+
     Sanitar(EntityType<? extends Sanitar> type, Level level) {
         super(type, level);
+    }
+
+    /** The one who ran the experiment: stronger, and able to do things with light and space. */
+    public boolean boss() {
+        return getType() == LabMobs.SCIENTIST;
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (!boss()) return;
+        if (powers == null) powers = new Scientist(this);
+        powers.tick(level);
+    }
+
+    @Override
+    public void startSeenByPlayer(net.minecraft.server.level.ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        if (boss()) Scientist.bar(this).addPlayer(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(net.minecraft.server.level.ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        if (boss()) Scientist.bar(this).removePlayer(player);
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distance) {
+        return !boss() && super.removeWhenFarAway(distance);
     }
 
     public boolean burner() {
@@ -78,6 +110,13 @@ public final class Sanitar extends Monster {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean byPlayer) {
         super.dropCustomDeathLoot(level, source, byPlayer);
+        // His key and his goggles are needed to go on, so they drop however he dies.
+        if (boss()) {
+            spawnAtLocation(level, new ItemStack(LabGear.GOGGLES));
+            spawnAtLocation(level, new ItemStack(LabGear.RED_CARD));
+            spawnAtLocation(level, new ItemStack(LabGear.MYSTERY_STONE, 2));
+            return;
+        }
         if (!byPlayer) return;
         if (random.nextFloat() < 0.35f) spawnAtLocation(level, new ItemStack(LabMobs.CANISTER));
         if (burner() && !getMainHandItem().isEmpty() && random.nextFloat() < 0.3f) {

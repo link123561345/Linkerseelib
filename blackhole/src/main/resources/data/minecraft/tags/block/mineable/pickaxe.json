@@ -85,6 +85,8 @@
   "blackhole:reinforced_glass",
   "blackhole:blast_door",
   "blackhole:shelf",
-  "blackhole:valve_pipe"
+  "blackhole:valve_pipe",
+  "blackhole:decon_pad",
+  "blackhole:tape_recorder"
  ]
 }

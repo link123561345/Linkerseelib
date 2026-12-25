@@ -1,0 +1,32 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "n": "blackhole:block/lab_note",
+  "particle": "blackhole:block/lab_note"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0.1,
+    0
+   ],
+   "to": [
+    16,
+    0.6,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#n",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

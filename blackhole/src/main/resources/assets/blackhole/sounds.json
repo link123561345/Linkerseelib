@@ -1,6 +1,40 @@
 {
-  "spawn": { "sounds": ["blackhole:spawn"] },
-  "loop": { "sounds": ["blackhole:loop"] },
-  "collapse": { "sounds": ["blackhole:collapse"] },
-  "burst": { "sounds": ["blackhole:burst"] }
+ "spawn": {
+  "sounds": [
+   "blackhole:spawn"
+  ]
+ },
+ "loop": {
+  "sounds": [
+   "blackhole:loop"
+  ]
+ },
+ "collapse": {
+  "sounds": [
+   "blackhole:collapse"
+  ]
+ },
+ "burst": {
+  "sounds": [
+   "blackhole:burst"
+  ]
+ },
+ "siren": {
+  "sounds": [
+   "blackhole:siren"
+  ],
+  "subtitle": "blackhole.sound.siren"
+ },
+ "whisper": {
+  "sounds": [
+   "blackhole:whisper"
+  ],
+  "subtitle": "blackhole.sound.whisper"
+ },
+ "tape": {
+  "sounds": [
+   "blackhole:tape"
+  ],
+  "subtitle": "blackhole.sound.tape"
+ }
 }

@@ -1,7 +1,10 @@
 {
  "variants": {
-  "": {
+  "alarm=false": {
    "model": "blackhole:block/warning_lamp"
+  },
+  "alarm=true": {
+   "model": "blackhole:block/warning_lamp_on"
   }
  }
 }

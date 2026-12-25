@@ -58,8 +58,8 @@ public final class LabBlocks {
     public static final Block STAINED_FLOOR = block("lab_floor_stained", Block::new, solid());
     public static final Block GRATE = block("floor_grate", Block::new, solid());
     public static final Block VENT = block("vent", Block::new, solid());
-    public static final Block WARNING_LAMP = block("warning_lamp", Block::new,
-            solid().sound(SoundType.GLASS).lightLevel(s -> 9));
+    public static final Block WARNING_LAMP = block("warning_lamp", AlarmLampBlock::new,
+            solid().sound(SoundType.GLASS).lightLevel(s -> s.getValue(AlarmLampBlock.ALARM) ? 15 : 9));
     public static final Block CRATE = block("sample_crate", Block::new, solid().strength(1).sound(SoundType.WOOD));
     public static final Block BROKEN_SCREEN = block("broken_screen", FacingBlock::new, solid());
     public static final Block LOCKER = block("locker", FacingBlock::new, solid());
@@ -122,6 +122,8 @@ public final class LabBlocks {
     }
 
     public static void register() {
+        // Loads the story's blocks and items in order, before the tabs list them.
+        java.util.Objects.requireNonNull(LabGear.BULKHEAD);
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("lab_blocks"), FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.blackhole.blocks"))
                 .icon(() -> new ItemStack(WALL))
@@ -133,6 +135,7 @@ public final class LabBlocks {
                 .displayItems((parameters, output) -> ITEM_TAB.forEach(output::accept))
                 .build());
         LabMobs.register();
+        LabGear.register();
         LabStructure.register();
     }
 
@@ -148,7 +151,7 @@ public final class LabBlocks {
         return BlockBehaviour.Properties.of().noOcclusion();
     }
 
-    private static Block block(String name, Function<BlockBehaviour.Properties, Block> make, BlockBehaviour.Properties properties) {
+    static Block block(String name, Function<BlockBehaviour.Properties, Block> make, BlockBehaviour.Properties properties) {
         var key = ResourceKey.create(Registries.BLOCK, id(name));
         Block block = Registry.register(BuiltInRegistries.BLOCK, key, make.apply(properties.setId(key)));
         BLOCK_TAB.add(register(name, p -> new BlockItem(block, p.useBlockDescriptionPrefix()), new Item.Properties()));

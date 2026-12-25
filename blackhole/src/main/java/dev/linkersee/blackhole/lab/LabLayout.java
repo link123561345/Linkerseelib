@@ -46,6 +46,7 @@ public final class LabLayout {
     }
 
     public final Style style;
+    private final long seed;
     private final List<Room> rooms = new ArrayList<>();
 
     public List<Room> rooms() {
@@ -66,6 +67,7 @@ public final class LabLayout {
 
     LabLayout(long seed, Style style) {
         this.style = style;
+        this.seed = seed;
         var plan = new GridPlan(SIZE, seed);
         Random random = plan.random();
         plan.link(ENTRANCE, Side.SOUTH);
@@ -140,6 +142,88 @@ public final class LabLayout {
             rooms.add(new Room((cell.x() - ENTRANCE.x()) * PITCH, cell.level() == 0 ? 0 : LOWER,
                     (cell.z() - ENTRANCE.z()) * PITCH, type, type.half, fixed ? 0 : random.nextInt(4), ways, doors));
         }
+    }
+
+    public enum Prop {
+        BLUE_CARD, YELLOW_CARD, SUIT, NOTE, TAPE
+    }
+
+    /** Something put in a room on purpose. {@code spot} tells two things in one room apart. */
+    public record Placed(Room room, int spot, Prop prop, int number) {
+    }
+
+    /** What seals a room: upper stairwells want the blue card, each data hall a key of its own. */
+    public BulkheadBlock.Lock lock(Room room) {
+        if (room.type == Type.STAIRS && room.y == 0) return BulkheadBlock.Lock.BLUE;
+        if (room.type != Type.DATACENTRE) return null;
+        BulkheadBlock.Lock[] order = {BulkheadBlock.Lock.RED, BulkheadBlock.Lock.CODE, BulkheadBlock.Lock.YELLOW,
+                BulkheadBlock.Lock.CODE};
+        return order[rooms(Type.DATACENTRE).indexOf(room)];
+    }
+
+    /** The code of a room's lock. */
+    public int code(Room room) {
+        return 1000 + Math.floorMod(new Random(seed * 17 + rooms(Type.DATACENTRE).indexOf(room)).nextInt(), 9000);
+    }
+
+    /** The rooms that can be walked to from these without passing through a sealed one. */
+    public List<Room> reach(List<Room> from) {
+        var seen = new java.util.ArrayList<>(from);
+        for (int i = 0; i < seen.size(); i++) {
+            Room room = seen.get(i);
+            for (Side side : Side.values()) {
+                if (!room.doorways[side.ordinal()]) continue;
+                for (Room other : rooms) {
+                    if (other.y == room.y && other.x == room.x + side.dx * PITCH && other.z == room.z + side.dz * PITCH
+                            && lock(other) == null && !seen.contains(other)) {
+                        seen.add(other);
+                    }
+                }
+            }
+        }
+        return seen;
+    }
+
+    /**
+     * Keys, notes and tapes. Everything that opens a door lies where it can be reached without that door: the blue
+     * card upstairs before any stairwell, the yellow card and the codes outside the data halls.
+     */
+    public List<Placed> props() {
+        var random = new Random(seed * 13 + 5);
+        var upper = reach(rooms(Type.ENTRANCE));
+        var lower = reach(rooms(Type.STAIRS).stream().filter(r -> r.y != 0).toList());
+        var placed = new ArrayList<Placed>();
+        var used = new java.util.HashMap<Room, Integer>();
+        place(placed, used, random, upper, Type.POST, Prop.BLUE_CARD, 0);
+        place(placed, used, random, lower, Type.ARCHIVE, Prop.YELLOW_CARD, 0);
+        place(placed, used, random, upper, Type.MEDBAY, Prop.SUIT, 0);
+        var halls = rooms(Type.DATACENTRE);
+        for (int i = 0; i < halls.size(); i++) {
+            // Notes 4 and 5 carry the codes of the second and fourth halls.
+            if (lock(halls.get(i)) == BulkheadBlock.Lock.CODE) {
+                place(placed, used, random, lower, i == 1 ? Type.OFFICE : Type.QUARTERS, Prop.NOTE, i == 1 ? 4 : 5);
+            }
+        }
+        place(placed, used, random, upper, Type.POST, Prop.NOTE, 0);
+        place(placed, used, random, upper, Type.CANTEEN, Prop.NOTE, 1);
+        place(placed, used, random, lower, Type.MEDBAY, Prop.NOTE, 2);
+        place(placed, used, random, lower, Type.CONTAINMENT, Prop.NOTE, 3);
+        place(placed, used, random, upper, Type.OFFICE, Prop.TAPE, 0);
+        place(placed, used, random, lower, Type.QUARTERS, Prop.TAPE, 1);
+        place(placed, used, random, lower, Type.REACTOR, Prop.TAPE, 2);
+        return placed;
+    }
+
+    /** In a room of the wished kind if one can be reached, otherwise in any that can. */
+    private void place(List<Placed> placed, Map<Room, Integer> used, Random random, List<Room> reachable, Type wished,
+            Prop prop, int number) {
+        var free = reachable.stream().filter(r -> used.getOrDefault(r, 0) < 2 && r.type != Type.HALL).toList();
+        if (free.isEmpty()) free = reachable;
+        var best = free.stream().filter(r -> r.type == wished).toList();
+        var from = best.isEmpty() ? free : best;
+        Room room = from.get(random.nextInt(from.size()));
+        int spot = used.merge(room, 1, Integer::sum) - 1;
+        placed.add(new Placed(room, spot, prop, number));
     }
 
     private static int apart(Cell a, Cell b) {

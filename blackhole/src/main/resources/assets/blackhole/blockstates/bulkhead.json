@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "lock=blue": {
+   "model": "blackhole:block/bulkhead_blue"
+  },
+  "lock=yellow": {
+   "model": "blackhole:block/bulkhead_yellow"
+  },
+  "lock=red": {
+   "model": "blackhole:block/bulkhead_red"
+  },
+  "lock=code": {
+   "model": "blackhole:block/bulkhead_code"
+  }
+ }
+}

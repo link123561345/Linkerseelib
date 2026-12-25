@@ -18,6 +18,8 @@ public final class LabMobs {
     public static final EntityType<Sanitar> SANITAR = type("sanitar", false);
     public static final EntityType<Sanitar> BURNER = type("sanitar_burner", true);
 
+    public static final EntityType<Sanitar> SCIENTIST = type("head_scientist", true);
+
     public static final Item INCINERATOR = LabBlocks.item("incinerator", IncineratorItem::new,
             new Item.Properties().durability(IncineratorItem.TANK).rarity(Rarity.RARE));
     public static final Item CANISTER = LabBlocks.item("gas_canister", CanisterItem::new,
@@ -29,6 +31,13 @@ public final class LabMobs {
     static void register() {
         FabricDefaultAttributeRegistry.register(SANITAR, Sanitar.attributes(20, 0.27));
         FabricDefaultAttributeRegistry.register(BURNER, Sanitar.attributes(26, 0.23));
+        FabricDefaultAttributeRegistry.register(SCIENTIST, Sanitar.attributes(240, 0.27)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, 7)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE, 40)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.8)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.SCALE, 1.25));
+        LabBlocks.item("head_scientist_spawn_egg", p -> new StaffEgg(p, "head_scientist"),
+                new Item.Properties().spawnEgg(SCIENTIST));
         LabBlocks.item("sanitar_spawn_egg", p -> new StaffEgg(p, "sanitar"), new Item.Properties().spawnEgg(SANITAR));
         LabBlocks.item("sanitar_burner_spawn_egg", p -> new StaffEgg(p, "sanitar_burner"),
                 new Item.Properties().spawnEgg(BURNER));

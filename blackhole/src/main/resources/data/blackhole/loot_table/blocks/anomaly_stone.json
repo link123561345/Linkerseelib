@@ -5,13 +5,28 @@
    "rolls": 1,
    "entries": [
     {
-     "type": "minecraft:item",
-     "name": "blackhole:anomaly_stone"
-    }
-   ],
-   "conditions": [
-    {
-     "condition": "minecraft:survives_explosion"
+     "type": "minecraft:alternatives",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "blackhole:mystery_stone",
+       "conditions": [
+        {
+         "condition": "minecraft:random_chance",
+         "chance": 0.3
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "blackhole:anomaly_stone",
+       "conditions": [
+        {
+         "condition": "minecraft:survives_explosion"
+        }
+       ]
+      }
+     ]
     }
    ]
   }

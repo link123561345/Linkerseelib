@@ -15,6 +15,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -39,6 +41,14 @@ public final class TerminalBlockEntity extends BlockEntity {
     private boolean finished;
     private int total;
     private int age;
+    // Ten minutes from the start to the critical phase.
+    private static final int COUNTDOWN = 12000;
+    private static final java.util.Set<TerminalBlockEntity> ALARMS =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    private int left = COUNTDOWN;
+    private final ServerBossEvent clock = new ServerBossEvent(java.util.UUID.randomUUID(), Component.empty(),
+            BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
 
     public TerminalBlockEntity(BlockPos pos, BlockState state) {
         super(LabBlocks.TERMINAL_ENTITY, pos, state);
@@ -72,11 +82,68 @@ public final class TerminalBlockEntity extends BlockEntity {
         // The night shift answers the alarm.
         LabMobs.spawn(level, LabMobs.SANITAR, worldPosition.offset(-6, 0, -12));
         LabMobs.spawn(level, LabMobs.BURNER, worldPosition.offset(6, 0, -12));
+        // And the man in charge of it wakes.
+        LabMobs.spawn(level, LabMobs.SCIENTIST, worldPosition.offset(0, 0, -6));
+        left = COUNTDOWN;
         setChanged();
     }
 
     public int racksLeft() {
         return racks.size();
+    }
+
+    public boolean critical() {
+        return left <= 0;
+    }
+
+    /** The running experiment whose alarm can be heard here, or null. */
+    static TerminalBlockEntity alarmAt(ServerLevel level, BlockPos pos) {
+        for (TerminalBlockEntity terminal : ALARMS) {
+            if (terminal.level == level && terminal.running && !terminal.isRemoved()
+                    && new AABB(terminal.worldPosition).inflate(REACH, 30, REACH).contains(pos.getCenter())) {
+                return terminal;
+            }
+        }
+        return null;
+    }
+
+    /** Siren, flashing lamps and the clock. */
+    private void alarm(ServerLevel level) {
+        ALARMS.add(this);
+        if (left > 0) left--;
+        if (age % 10 != 0) return;
+        var players = nearby(level);
+        clock.setName(left > 0
+                ? Component.translatable("blackhole.alarm.clock", String.format("%d:%02d", left / 1200, left / 20 % 60))
+                : Component.translatable("blackhole.alarm.critical"));
+        clock.setProgress(left / (float) COUNTDOWN);
+        for (ServerPlayer player : java.util.List.copyOf(clock.getPlayers())) {
+            if (!players.contains(player)) clock.removePlayer(player);
+        }
+        players.forEach(clock::addPlayer);
+        boolean on = age / 10 % 2 == 0;
+        for (ServerPlayer player : players) {
+            flash(level, player.blockPosition(), on);
+            if (age % 80 == 0) {
+                level.playSound(null, player.blockPosition().above(4), LabGear.SIREN, SoundSource.BLOCKS,
+                        critical() ? 1.2f : 0.7f, critical() ? 1.25f : 1);
+            }
+        }
+    }
+
+    private static void flash(ServerLevel level, BlockPos around, boolean on) {
+        for (BlockPos pos : BlockPos.betweenClosed(around.offset(-12, -2, -12), around.offset(12, 6, 12))) {
+            var state = level.getBlockState(pos);
+            if (state.is(LabBlocks.WARNING_LAMP) && state.getValue(AlarmLampBlock.ALARM) != on) {
+                level.setBlock(pos, state.setValue(AlarmLampBlock.ALARM, on), 2);
+            }
+        }
+    }
+
+    private void quiet(ServerLevel level) {
+        clock.removeAllPlayers();
+        ALARMS.remove(this);
+        for (ServerPlayer player : nearby(level)) flash(level, player.blockPosition(), false);
     }
 
     /** Halls with a rack still standing. A hall is a grid cell of the plan, counted from the entrance. */
@@ -92,6 +159,7 @@ public final class TerminalBlockEntity extends BlockEntity {
         if (!running) return;
         var level = (ServerLevel) this.level;
         age++;
+        alarm(level);
         if (age % 10 == 0) {
             int before = racks.size();
             racks.removeIf(at -> level.hasChunkAt(at) && !level.getBlockState(at).is(LabBlocks.SERVER));
@@ -105,7 +173,7 @@ public final class TerminalBlockEntity extends BlockEntity {
             for (ServerPlayer player : nearby(level)) report(player);
         }
         // The first hole forms shortly after the start, then one every few seconds up to the limit.
-        if (age % 90 == 30 && !nearby(level).isEmpty() && BlackHoleMod.holesNear(level, worldPosition, REACH) < LAB_HOLES) {
+        if (age % 90 == 30 && !nearby(level).isEmpty() && BlackHoleMod.holesNear(level, worldPosition, REACH) < (critical() ? LAB_HOLES * 2 : LAB_HOLES)) {
             spawnHole(level);
         }
     }
@@ -172,6 +240,7 @@ public final class TerminalBlockEntity extends BlockEntity {
         running = false;
         finished = true;
         keepLoaded(level, false);
+        quiet(level);
         level.setBlock(worldPosition, getBlockState().setValue(TerminalBlock.LIT, false), 3);
         BlackHoleMod.removeNear(level, worldPosition, REACH + 16);
         // The hatch is straight behind the terminal; the sky above it is where the rest happens.
@@ -200,7 +269,10 @@ public final class TerminalBlockEntity extends BlockEntity {
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-        if (running && level instanceof ServerLevel server) keepLoaded(server, false);
+        if (running && level instanceof ServerLevel server) {
+            keepLoaded(server, false);
+            quiet(server);
+        }
     }
 
     private void play(SoundEvent sound, float pitch) {
@@ -213,6 +285,7 @@ public final class TerminalBlockEntity extends BlockEntity {
         output.putBoolean("running", running);
         output.putBoolean("finished", finished);
         output.putInt("total", total);
+        output.putInt("left", left);
         output.putIntArray("racks", pack(racks));
         output.putIntArray("emitters", pack(emitters));
         if (hatch != null) output.putIntArray("hatch", pack(List.of(hatch)));
@@ -224,6 +297,7 @@ public final class TerminalBlockEntity extends BlockEntity {
         running = input.getBooleanOr("running", false);
         finished = input.getBooleanOr("finished", false);
         total = input.getIntOr("total", 0);
+        left = input.getIntOr("left", COUNTDOWN);
         unpack(input, "racks", racks);
         unpack(input, "emitters", emitters);
         var entrance = new ArrayList<BlockPos>();

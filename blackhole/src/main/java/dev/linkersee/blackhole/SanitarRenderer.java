@@ -24,6 +24,7 @@ final class SanitarRenderer extends HumanoidMobRenderer<Sanitar, SanitarState, S
         ModelLayerRegistry.registerModelLayer(LAYER, SanitarModel::layer);
         EntityRendererRegistry.register(LabMobs.SANITAR, context -> new SanitarRenderer(context, "sanitar"));
         EntityRendererRegistry.register(LabMobs.BURNER, context -> new SanitarRenderer(context, "sanitar_burner"));
+        EntityRendererRegistry.register(LabMobs.SCIENTIST, context -> new SanitarRenderer(context, "head_scientist"));
     }
 
     @Override

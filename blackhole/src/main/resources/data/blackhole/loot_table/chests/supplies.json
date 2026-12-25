@@ -68,6 +68,30 @@
      "weight": 6
     }
    ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "blackhole:mystery_stone",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "blackhole:deactivator",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "blackhole:hazmat_suit",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 6
+    }
+   ]
   }
  ]
 }
