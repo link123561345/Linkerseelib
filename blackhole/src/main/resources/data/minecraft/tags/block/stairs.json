@@ -9,6 +9,12 @@
   "blackhole:floor_grate_stairs",
   "blackhole:rusty_panel_stairs",
   "blackhole:hazard_stairs",
-  "blackhole:vent_stairs"
+  "blackhole:vent_stairs",
+  "blackhole:lab_tile_stairs",
+  "blackhole:lab_concrete_stairs",
+  "blackhole:scorched_wall_stairs",
+  "blackhole:scorched_floor_stairs",
+  "blackhole:reactor_casing_stairs",
+  "blackhole:anomaly_stone_stairs"
  ]
 }

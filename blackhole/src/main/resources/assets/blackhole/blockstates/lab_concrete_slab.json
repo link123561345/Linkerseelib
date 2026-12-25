@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "blackhole:block/lab_concrete_slab"
+  },
+  "type=top": {
+   "model": "blackhole:block/lab_concrete_slab_top"
+  },
+  "type=double": {
+   "model": "blackhole:block/lab_concrete"
+  }
+ }
+}

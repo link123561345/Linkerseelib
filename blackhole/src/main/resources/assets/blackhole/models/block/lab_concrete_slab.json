@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab",
+ "textures": {
+  "bottom": "blackhole:block/lab_concrete",
+  "top": "blackhole:block/lab_concrete",
+  "side": "blackhole:block/lab_concrete"
+ }
+}

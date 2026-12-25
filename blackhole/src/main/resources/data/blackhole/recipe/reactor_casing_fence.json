@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "key": {
+  "#": "blackhole:reactor_casing",
+  "I": "minecraft:iron_ingot"
+ },
+ "pattern": [
+  "#I#",
+  "#I#"
+ ],
+ "result": {
+  "id": "blackhole:reactor_casing_fence",
+  "count": 3
+ }
+}

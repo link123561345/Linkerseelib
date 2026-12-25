@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "blackhole:block/anomaly_stone",
+  "top": "blackhole:block/anomaly_stone",
+  "side": "blackhole:block/anomaly_stone"
+ }
+}

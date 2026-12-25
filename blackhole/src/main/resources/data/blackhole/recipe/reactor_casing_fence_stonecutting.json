@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": "blackhole:reactor_casing",
+ "result": {
+  "id": "blackhole:reactor_casing_fence",
+  "count": 1
+ }
+}

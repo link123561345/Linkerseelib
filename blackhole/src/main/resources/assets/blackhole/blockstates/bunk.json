@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "blackhole:block/bunk"
+  },
+  "facing=east": {
+   "model": "blackhole:block/bunk",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "blackhole:block/bunk",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "blackhole:block/bunk",
+   "y": 270
+  }
+ }
+}

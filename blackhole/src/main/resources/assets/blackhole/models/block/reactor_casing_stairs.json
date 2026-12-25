@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "blackhole:block/reactor_casing",
+  "top": "blackhole:block/reactor_casing",
+  "side": "blackhole:block/reactor_casing"
+ }
+}

@@ -17,6 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -70,6 +72,25 @@ public final class LabBlocks {
     public static final Block SHARDS = block("glass_shards", FlatBlock::new, thin().noCollision().strength(0.1f));
     public static final Block SLUDGE = block("sludge", FlatBlock::new, thin().noCollision().strength(0.1f).lightLevel(s -> 3));
 
+    public static final Block TILE = block("lab_tile", Block::new, solid().sound(SoundType.STONE));
+    public static final Block CONCRETE = block("lab_concrete", Block::new, solid().sound(SoundType.STONE));
+    public static final Block SCORCHED_WALL = block("scorched_wall", Block::new, solid());
+    public static final Block SCORCHED_FLOOR = block("scorched_floor", Block::new, solid());
+    public static final Block CASING = block("reactor_casing", Block::new, solid());
+    public static final Block ANOMALY = block("anomaly_stone", Block::new,
+            solid().sound(SoundType.STONE).lightLevel(s -> 4));
+    public static final Block CORE = block("reactor_core", Block::new, solid().sound(SoundType.GLASS).lightLevel(s -> 14));
+    public static final Block EMITTER = block("singularity_emitter", Block::new, solid().lightLevel(s -> 10));
+    public static final Block GLASS = block("reinforced_glass", p -> new TransparentBlock(p) { },
+            solid().strength(3, 12).sound(SoundType.GLASS).noOcclusion());
+    public static final Block BLAST_DOOR = block("blast_door", p -> new DoorBlock(BlockSetType.COPPER, p) { },
+            solid().strength(3, 12).noOcclusion());
+    public static final Block BUNK = block("bunk", ShapedBlock.of(0, 0, 0, 16, 9, 16), thin().strength(1).sound(SoundType.WOOD));
+    public static final Block SHELF = block("shelf", FacingBlock::new, solid().strength(1.5f).sound(SoundType.WOOD));
+    public static final Block VALVE = block("valve_pipe", ShapedBlock.of(3, 3, 0, 13, 13, 16), thin().strength(1).sound(SoundType.METAL));
+    public static final Block PLANTER = block("planter", Block::new, solid().strength(1).sound(SoundType.WOOD));
+    public static final Block GRATE_FENCE;
+
     static {
         // The plain building blocks also come as stairs, slabs, fences and trapdoors.
         shapes("lab_wall", WALL);
@@ -78,10 +99,16 @@ public final class LabBlocks {
         shapes("lab_wall_stencil", STENCIL);
         shapes("lab_floor", FLOOR);
         shapes("lab_floor_stained", STAINED_FLOOR);
-        shapes("floor_grate", GRATE);
         shapes("rusty_panel", RUSTY);
         shapes("hazard", HAZARD);
         shapes("vent", VENT);
+        shapes("lab_tile", TILE);
+        shapes("lab_concrete", CONCRETE);
+        shapes("scorched_wall", SCORCHED_WALL);
+        shapes("scorched_floor", SCORCHED_FLOOR);
+        shapes("reactor_casing", CASING);
+        shapes("anomaly_stone", ANOMALY);
+        GRATE_FENCE = shapes("floor_grate", GRATE);
     }
 
     public static final Item ARTIFACT = item("hole_artifact", ArtifactItem::new,
@@ -128,13 +155,15 @@ public final class LabBlocks {
         return block;
     }
 
-    private static void shapes(String name, Block base) {
+    /** Returns the fence. */
+    private static Block shapes(String name, Block base) {
         // Anonymous subclasses: some of these constructors are not public.
         block(name + "_stairs", p -> new StairBlock(base.defaultBlockState(), p) { }, solid());
         block(name + "_slab", SlabBlock::new, solid());
-        block(name + "_fence", FenceBlock::new, solid());
+        Block fence = block(name + "_fence", FenceBlock::new, solid());
         // Copper's set type: sounds like metal and, unlike iron, opens by hand.
         block(name + "_trapdoor", p -> new TrapDoorBlock(BlockSetType.COPPER, p) { }, solid().noOcclusion());
+        return fence;
     }
 
     static Item item(String name, Function<Item.Properties, Item> make, Item.Properties properties) {

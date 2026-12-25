@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "blackhole:block/anomaly_stone_slab"
+  },
+  "type=top": {
+   "model": "blackhole:block/anomaly_stone_slab_top"
+  },
+  "type=double": {
+   "model": "blackhole:block/anomaly_stone"
+  }
+ }
+}

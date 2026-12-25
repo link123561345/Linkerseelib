@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": "blackhole:anomaly_stone",
+ "result": {
+  "id": "blackhole:anomaly_stone_stairs",
+  "count": 1
+ }
+}

@@ -8,5 +8,5 @@
   "environment": "*",
   "entrypoints": { "main": ["dev.linkersee.blackhole.BlackHoleMod"], "client": ["dev.linkersee.blackhole.BlackHoleClient"] },
   "mixins": ["blackhole.mixins.json"],
-  "depends": { "minecraft": "~26.3", "linkerseelib": ">=0.7.1", "fabric-api": "*" }
+  "depends": { "minecraft": "~26.3", "linkerseelib": ">=0.8.0", "fabric-api": "*" }
 }

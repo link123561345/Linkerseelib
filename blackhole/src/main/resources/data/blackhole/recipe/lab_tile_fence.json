@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "key": {
+  "#": "blackhole:lab_tile",
+  "I": "minecraft:iron_ingot"
+ },
+ "pattern": [
+  "#I#",
+  "#I#"
+ ],
+ "result": {
+  "id": "blackhole:lab_tile_fence",
+  "count": 3
+ }
+}

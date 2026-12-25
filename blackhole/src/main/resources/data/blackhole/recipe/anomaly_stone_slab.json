@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "key": {
+  "#": "blackhole:anomaly_stone"
+ },
+ "pattern": [
+  "###"
+ ],
+ "result": {
+  "id": "blackhole:anomaly_stone_slab",
+  "count": 6
+ }
+}

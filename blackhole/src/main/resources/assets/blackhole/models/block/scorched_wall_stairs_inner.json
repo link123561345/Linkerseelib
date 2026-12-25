@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/inner_stairs",
+ "textures": {
+  "bottom": "blackhole:block/scorched_wall",
+  "top": "blackhole:block/scorched_wall",
+  "side": "blackhole:block/scorched_wall"
+ }
+}

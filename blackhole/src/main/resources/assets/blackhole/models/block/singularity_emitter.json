@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "blackhole:block/singularity_emitter",
+  "side": "blackhole:block/reactor_casing",
+  "bottom": "blackhole:block/lab_concrete"
+ }
+}

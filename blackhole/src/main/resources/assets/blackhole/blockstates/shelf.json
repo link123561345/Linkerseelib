@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "blackhole:block/shelf"
+  },
+  "facing=east": {
+   "model": "blackhole:block/shelf",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "blackhole:block/shelf",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "blackhole:block/shelf",
+   "y": 270
+  }
+ }
+}

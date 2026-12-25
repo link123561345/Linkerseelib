@@ -21,6 +21,8 @@ From code: `Cinematic.play(ticks, t -> new Cinematic.Frame(position, yaw, pitch,
 
 ## Other parts
 
+- `dev.linkersee.lib.dungeon`: `GridPlan` draws a random two-level plan of linked rooms; `Canvas` places blocks around a room centre, turned and clipped to the chunk being generated.
+
 `FlameRenderer` draws volumetric jets of fire; `HeldAnimations` moves particular items in first person.
 
 Config: `config/linkerseelib.json` (global switch and intensity per channel). Vanilla "Distortion Effects" scales focus and shake, "FOV Effects" scales narrowing.

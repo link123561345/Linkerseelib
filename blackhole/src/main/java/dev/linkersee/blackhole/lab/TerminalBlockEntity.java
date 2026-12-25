@@ -5,6 +5,7 @@ import dev.linkersee.blackhole.Finale;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -26,10 +27,14 @@ import net.minecraft.world.phys.Vec3;
  * pays out when the last one falls.
  */
 public final class TerminalBlockEntity extends BlockEntity {
-    private static final int REACH = 48;
-    private static final int LAB_HOLES = 3;
+    // A terminal placed by hand looks this far for its racks and plates; a built one is told where they are.
+    private static final int SCAN = 48;
+    private static final int REACH = 140;
+    private static final int LAB_HOLES = 2;
 
     private final List<BlockPos> racks = new ArrayList<>();
+    private final List<BlockPos> emitters = new ArrayList<>();
+    private BlockPos hatch;
     private boolean running;
     private boolean finished;
     private int total;
@@ -49,10 +54,7 @@ public final class TerminalBlockEntity extends BlockEntity {
             return;
         }
         var level = (ServerLevel) this.level;
-        racks.clear();
-        for (BlockPos at : BlockPos.betweenClosed(worldPosition.offset(-REACH, -6, -REACH), worldPosition.offset(REACH, 8, REACH))) {
-            if (level.hasChunkAt(at) && level.getBlockState(at).is(LabBlocks.SERVER)) racks.add(at.immutable());
-        }
+        if (racks.isEmpty()) scan(level);
         if (racks.isEmpty()) {
             player.sendSystemMessage(Component.translatable("blackhole.terminal.nolink"));
             return;
@@ -60,16 +62,16 @@ public final class TerminalBlockEntity extends BlockEntity {
         total = racks.size();
         running = true;
         age = 0;
-        for (BlockPos at : racks) {
-            level.setBlock(at, level.getBlockState(at).setValue(ServerRackBlock.LIT, true), 3);
-        }
+        // The halls are far apart: the terminal has to keep watch while its player is in the furthest one.
+        keepLoaded(level, true);
+        racks.forEach(at -> power(level, at));
         level.setBlock(worldPosition, getBlockState().setValue(TerminalBlock.LIT, true), 3);
         player.sendSystemMessage(Component.translatable("blackhole.terminal.start"));
         player.sendSystemMessage(Component.translatable("blackhole.terminal.hint"));
         play(SoundEvents.BEACON_ACTIVATE, 0.6f);
         // The night shift answers the alarm.
-        LabMobs.spawn(level, LabMobs.SANITAR, worldPosition.offset(-5, 0, -11));
-        LabMobs.spawn(level, LabMobs.BURNER, worldPosition.offset(0, 0, 10));
+        LabMobs.spawn(level, LabMobs.SANITAR, worldPosition.offset(-6, 0, -12));
+        LabMobs.spawn(level, LabMobs.BURNER, worldPosition.offset(6, 0, -12));
         setChanged();
     }
 
@@ -89,9 +91,9 @@ public final class TerminalBlockEntity extends BlockEntity {
                 finish(level);
                 return;
             }
-            for (ServerPlayer player : nearby(level)) {
-                player.sendOverlayMessage(Component.translatable("blackhole.servers", racks.size(), total));
-            }
+            // Halls that were not loaded when the experiment began light up as they come into range.
+            racks.forEach(at -> power(level, at));
+            for (ServerPlayer player : nearby(level)) report(player);
         }
         // The first hole forms shortly after the start, then one every few seconds up to the limit.
         if (age % 90 == 30 && !nearby(level).isEmpty() && BlackHoleMod.holesNear(level, worldPosition, REACH) < LAB_HOLES) {
@@ -99,42 +101,76 @@ public final class TerminalBlockEntity extends BlockEntity {
         }
     }
 
-    /** Somewhere in the laboratory with room around it, and not on top of anyone. */
-    private void spawnHole(ServerLevel level) {
-        var random = level.getRandom();
-        // The first one opens over the middle of the hall, where whoever pressed the key can watch it ignite.
-        if (age < 90) {
-            BlockPos stage = worldPosition.offset(0, 0, -8);
-            if (roomy(level, stage)) {
-                BlackHoleMod.spawn(level, Vec3.atCenterOf(stage).add(0, 1.3, 0), 0.85f, 600, false);
-                return;
-            }
-        }
-        for (int attempt = 0; attempt < 200; attempt++) {
-            BlockPos at = worldPosition.offset(random.nextInt(29) - 14, 0, random.nextInt(29) - 14);
-            if (!roomy(level, at)) continue;
-            Vec3 centre = new Vec3(at.getX() + 0.5, at.getY() + 1.8, at.getZ() + 0.5);
-            if (level.players().stream().anyMatch(p -> p.position().distanceTo(centre) < 5)) continue;
-            BlackHoleMod.spawn(level, centre, 0.7f + random.nextFloat() * 0.2f, 360 + random.nextInt(200), false);
-            return;
+    /** What is where: given by the generator, or found around a terminal somebody placed. */
+    void link(List<BlockPos> servers, List<BlockPos> plates, BlockPos entrance) {
+        racks.clear();
+        racks.addAll(servers);
+        emitters.clear();
+        emitters.addAll(plates);
+        hatch = entrance;
+        setChanged();
+    }
+
+    private void scan(ServerLevel level) {
+        emitters.clear();
+        for (BlockPos at : BlockPos.betweenClosed(worldPosition.offset(-SCAN, -14, -SCAN), worldPosition.offset(SCAN, 8, SCAN))) {
+            if (!level.hasChunkAt(at)) continue;
+            var state = level.getBlockState(at);
+            if (state.is(LabBlocks.SERVER)) racks.add(at.immutable());
+            else if (state.is(LabBlocks.EMITTER)) emitters.add(at.immutable());
         }
     }
 
-    private static boolean roomy(ServerLevel level, BlockPos at) {
-        if (level.getBlockState(at.below()).isAir()) return false;
-        for (BlockPos near : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 2, 1))) {
-            if (!level.getBlockState(near).getCollisionShape(level, near).isEmpty()) return false;
+    private static void power(ServerLevel level, BlockPos at) {
+        if (!level.hasChunkAt(at)) return;
+        var state = level.getBlockState(at);
+        if (state.is(LabBlocks.SERVER) && !state.getValue(ServerRackBlock.LIT)) {
+            level.setBlock(at, state.setValue(ServerRackBlock.LIT, true), 3);
         }
-        return true;
+    }
+
+    /** Racks and halls left, and where the nearest of them is. */
+    private void report(ServerPlayer player) {
+        var halls = new java.util.HashSet<Long>();
+        BlockPos nearest = racks.getFirst();
+        for (BlockPos at : racks) {
+            // Halls are a grid cell apart, so the cell names the hall.
+            halls.add(BlockPos.asLong(Math.floorDiv(at.getX() - worldPosition.getX() + 10, LabLayout.PITCH), at.getY() >> 3,
+                    Math.floorDiv(at.getZ() - worldPosition.getZ() + 4, LabLayout.PITCH)));
+            if (at.distSqr(player.blockPosition()) < nearest.distSqr(player.blockPosition())) nearest = at;
+        }
+        int height = nearest.getY() - player.getBlockY();
+        String level = height < -4 ? "below" : height > 4 ? "above" : "level";
+        player.sendOverlayMessage(Component.translatable("blackhole.servers", racks.size(), total, halls.size(),
+                (int) Math.sqrt(nearest.distSqr(player.blockPosition())), Component.translatable("blackhole.servers." + level)));
+    }
+
+    /** A small hole over one of the plates near somebody, never on top of them. The hall's plate goes first. */
+    private void spawnHole(ServerLevel level) {
+        var random = level.getRandom();
+        var players = nearby(level);
+        var ready = new ArrayList<BlockPos>();
+        for (BlockPos plate : emitters) {
+            if (!level.hasChunkAt(plate) || !level.getBlockState(plate).is(LabBlocks.EMITTER)) continue;
+            Vec3 centre = Vec3.atCenterOf(plate).add(0, 2, 0);
+            if (BlackHoleMod.holesNear(level, plate, 7) > 0) continue;
+            double closest = players.stream().mapToDouble(p -> p.position().distanceTo(centre)).min().orElse(1000);
+            if (closest > 4 && closest < 40) ready.add(plate);
+        }
+        if (ready.isEmpty()) return;
+        BlockPos plate = age < 90 && ready.contains(emitters.getFirst()) ? emitters.getFirst() : ready.get(random.nextInt(ready.size()));
+        BlackHoleMod.spawn(level, Vec3.atCenterOf(plate).add(0, 2, 0), 0.4f + random.nextFloat() * 0.08f,
+                age < 90 ? 600 : 360 + random.nextInt(200), false);
     }
 
     private void finish(ServerLevel level) {
         running = false;
         finished = true;
+        keepLoaded(level, false);
         level.setBlock(worldPosition, getBlockState().setValue(TerminalBlock.LIT, false), 3);
         BlackHoleMod.removeNear(level, worldPosition, REACH + 16);
         // The hatch is straight behind the terminal; the sky above it is where the rest happens.
-        Finale.start(level, worldPosition.offset(0, 0, -19));
+        Finale.start(level, hatch != null ? hatch : worldPosition.offset(0, 0, -26));
         play(SoundEvents.BEACON_DEACTIVATE, 0.5f);
         var advancement = level.getServer().getAdvancements().get(Identifier.fromNamespaceAndPath("blackhole", "new_world"));
         for (ServerPlayer player : nearby(level)) {
@@ -147,8 +183,19 @@ public final class TerminalBlockEntity extends BlockEntity {
     }
 
     private List<ServerPlayer> nearby(ServerLevel level) {
-        var box = new AABB(worldPosition).inflate(REACH, 24, REACH);
+        var box = new AABB(worldPosition).inflate(REACH, 30, REACH);
         return level.players().stream().filter(p -> !p.isSpectator() && box.contains(p.position())).toList();
+    }
+
+    private void keepLoaded(ServerLevel level, boolean on) {
+        level.setChunkForced(SectionPos.blockToSectionCoord(worldPosition.getX()),
+                SectionPos.blockToSectionCoord(worldPosition.getZ()), on);
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (running && level instanceof ServerLevel server) keepLoaded(server, false);
     }
 
     private void play(SoundEvent sound, float pitch) {
@@ -161,7 +208,9 @@ public final class TerminalBlockEntity extends BlockEntity {
         output.putBoolean("running", running);
         output.putBoolean("finished", finished);
         output.putInt("total", total);
-        output.putIntArray("racks", racks.stream().flatMapToInt(p -> java.util.stream.IntStream.of(p.getX(), p.getY(), p.getZ())).toArray());
+        output.putIntArray("racks", pack(racks));
+        output.putIntArray("emitters", pack(emitters));
+        if (hatch != null) output.putIntArray("hatch", pack(List.of(hatch)));
     }
 
     @Override
@@ -170,8 +219,20 @@ public final class TerminalBlockEntity extends BlockEntity {
         running = input.getBooleanOr("running", false);
         finished = input.getBooleanOr("finished", false);
         total = input.getIntOr("total", 0);
-        racks.clear();
-        int[] saved = input.getIntArray("racks").orElse(new int[0]);
-        for (int i = 0; i + 2 < saved.length; i += 3) racks.add(new BlockPos(saved[i], saved[i + 1], saved[i + 2]));
+        unpack(input, "racks", racks);
+        unpack(input, "emitters", emitters);
+        var entrance = new ArrayList<BlockPos>();
+        unpack(input, "hatch", entrance);
+        hatch = entrance.isEmpty() ? null : entrance.getFirst();
+    }
+
+    private static int[] pack(List<BlockPos> places) {
+        return places.stream().flatMapToInt(p -> java.util.stream.IntStream.of(p.getX(), p.getY(), p.getZ())).toArray();
+    }
+
+    private static void unpack(ValueInput input, String name, List<BlockPos> into) {
+        into.clear();
+        int[] saved = input.getIntArray(name).orElse(new int[0]);
+        for (int i = 0; i + 2 < saved.length; i += 3) into.add(new BlockPos(saved[i], saved[i + 1], saved[i + 2]));
     }
 }

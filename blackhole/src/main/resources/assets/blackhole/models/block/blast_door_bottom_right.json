@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/door_bottom_right",
+ "textures": {
+  "top": "blackhole:block/blast_door_top",
+  "bottom": "blackhole:block/blast_door_bottom"
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": "blackhole:scorched_wall",
+ "result": {
+  "id": "blackhole:scorched_wall_fence",
+  "count": 1
+ }
+}

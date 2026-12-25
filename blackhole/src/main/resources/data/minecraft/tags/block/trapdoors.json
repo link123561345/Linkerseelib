@@ -9,6 +9,12 @@
   "blackhole:floor_grate_trapdoor",
   "blackhole:rusty_panel_trapdoor",
   "blackhole:hazard_trapdoor",
-  "blackhole:vent_trapdoor"
+  "blackhole:vent_trapdoor",
+  "blackhole:lab_tile_trapdoor",
+  "blackhole:lab_concrete_trapdoor",
+  "blackhole:scorched_wall_trapdoor",
+  "blackhole:scorched_floor_trapdoor",
+  "blackhole:reactor_casing_trapdoor",
+  "blackhole:anomaly_stone_trapdoor"
  ]
 }

@@ -9,6 +9,12 @@
   "blackhole:floor_grate_fence",
   "blackhole:rusty_panel_fence",
   "blackhole:hazard_fence",
-  "blackhole:vent_fence"
+  "blackhole:vent_fence",
+  "blackhole:lab_tile_fence",
+  "blackhole:lab_concrete_fence",
+  "blackhole:scorched_wall_fence",
+  "blackhole:scorched_floor_fence",
+  "blackhole:reactor_casing_fence",
+  "blackhole:anomaly_stone_fence"
  ]
 }

@@ -9,6 +9,12 @@
   "blackhole:floor_grate_slab",
   "blackhole:rusty_panel_slab",
   "blackhole:hazard_slab",
-  "blackhole:vent_slab"
+  "blackhole:vent_slab",
+  "blackhole:lab_tile_slab",
+  "blackhole:lab_concrete_slab",
+  "blackhole:scorched_wall_slab",
+  "blackhole:scorched_floor_slab",
+  "blackhole:reactor_casing_slab",
+  "blackhole:anomaly_stone_slab"
  ]
 }

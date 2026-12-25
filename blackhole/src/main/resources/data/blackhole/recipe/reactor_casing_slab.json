@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "key": {
+  "#": "blackhole:reactor_casing"
+ },
+ "pattern": [
+  "###"
+ ],
+ "result": {
+  "id": "blackhole:reactor_casing_slab",
+  "count": 6
+ }
+}

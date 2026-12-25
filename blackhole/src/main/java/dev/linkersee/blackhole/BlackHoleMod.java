@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import dev.linkersee.blackhole.lab.LabBlocks;
 import dev.linkersee.blackhole.lab.LabBuilder;
+import dev.linkersee.blackhole.lab.LabLayout;
 import dev.linkersee.blackhole.lab.LabStructure;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,7 +39,7 @@ public final class BlackHoleMod implements ModInitializer {
                 Commands.literal("blackhole")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("spawn")
-                                .executes(c -> spawn(c, 2, 20, false))
+                                .executes(c -> spawn(c, 1, 20, false))
                                 .then(Commands.argument("radius", FloatArgumentType.floatArg(0.5f, 6))
                                         .executes(c -> spawn(c, radius(c), 20, false))
                                         .then(Commands.argument("seconds", IntegerArgumentType.integer(4, 120))
@@ -46,19 +47,7 @@ public final class BlackHoleMod implements ModInitializer {
                                                 .then(Commands.argument("blocks", BoolArgumentType.bool())
                                                         .executes(c -> spawn(c, radius(c), seconds(c),
                                                                 BoolArgumentType.getBool(c, "blocks")))))))
-                        .then(Commands.literal("lab")
-                                .executes(c -> {
-                                    var at = BlockPos.containing(c.getSource().getPosition());
-                                    var level = c.getSource().getLevel();
-                                    var floor = new BlockPos(at.getX(), LabStructure.floorFor(at.getY(), level.getMinY()), at.getZ());
-                                    LabBuilder.build(level, null, floor, at.getY());
-                                    return 1;
-                                })
-                                .then(Commands.argument("floor", BlockPosArgument.blockPos()).executes(c -> {
-                                    var floor = BlockPosArgument.getBlockPos(c, "floor");
-                                    LabBuilder.build(c.getSource().getLevel(), null, floor, floor.getY());
-                                    return 1;
-                                })))
+                        .then(labCommand())
                         .then(Commands.literal("finale").executes(c -> {
                             Finale.start(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()));
                             return 1;
@@ -71,6 +60,29 @@ public final class BlackHoleMod implements ModInitializer {
                 active.removeIf(hole -> hole.level == level && !hole.tick()));
         // A hole belongs to one session of one world.
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> active.clear());
+    }
+
+    /** {@code /blackhole lab [floor] [style]}: builds a laboratory, of the kind given or a random one. */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> labCommand() {
+        var floor = Commands.argument("floor", BlockPosArgument.blockPos())
+                .executes(c -> lab(c, BlockPosArgument.getBlockPos(c, "floor"), null));
+        for (LabLayout.Style style : LabLayout.Style.values()) {
+            floor.then(Commands.literal(style.name().toLowerCase(java.util.Locale.ROOT))
+                    .executes(c -> lab(c, BlockPosArgument.getBlockPos(c, "floor"), style)));
+        }
+        return Commands.literal("lab").executes(c -> {
+            var at = BlockPos.containing(c.getSource().getPosition());
+            int y = LabStructure.floorFor(at.getY(), c.getSource().getLevel().getMinY());
+            return lab(c, new BlockPos(at.getX(), y, at.getZ()), null);
+        }).then(floor);
+    }
+
+    private static int lab(CommandContext<CommandSourceStack> context, BlockPos floor, LabLayout.Style style) {
+        var source = context.getSource();
+        var level = source.getLevel();
+        int surface = Math.max(floor.getY(), BlockPos.containing(source.getPosition()).getY());
+        LabBuilder.build(level, floor, surface, floor.asLong(), style);
+        return 1;
     }
 
     /** Forms a hole, unless as many as can be drawn exist already. */

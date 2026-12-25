@@ -45,7 +45,7 @@ public final class Finale {
         RUNNING.add(new Finale(level, ground));
         var payload = new FinaleSync(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5);
         for (ServerPlayer player : PlayerLookup.level(level)) {
-            if (player.blockPosition().distSqr(above.atY(player.getBlockY())) > 80 * 80) continue;
+            if (player.blockPosition().distSqr(above.atY(player.getBlockY())) > 200 * 200) continue;
             // The player cannot steer while watching, so nothing may hurt them.
             player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, LENGTH + 40, 4, false, false));
             player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, LENGTH + 40, 0, false, false));

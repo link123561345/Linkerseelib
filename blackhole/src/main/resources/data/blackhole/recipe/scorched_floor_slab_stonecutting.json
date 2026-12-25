@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": "blackhole:scorched_floor",
+ "result": {
+  "id": "blackhole:scorched_floor_slab",
+  "count": 2
+ }
+}

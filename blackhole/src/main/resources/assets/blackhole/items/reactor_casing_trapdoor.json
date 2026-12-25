@@ -1,0 +1,6 @@
+{
+ "model": {
+  "type": "minecraft:model",
+  "model": "blackhole:block/reactor_casing_trapdoor_bottom"
+ }
+}

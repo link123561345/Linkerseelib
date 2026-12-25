@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "blackhole:block/planter_top",
+  "side": "blackhole:block/planter_side",
+  "bottom": "blackhole:block/planter_side"
+ }
+}

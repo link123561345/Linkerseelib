@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "key": {
+  "#": "blackhole:scorched_floor"
+ },
+ "pattern": [
+  "###"
+ ],
+ "result": {
+  "id": "blackhole:scorched_floor_slab",
+  "count": 6
+ }
+}

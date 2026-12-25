@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "blackhole:block/reactor_casing_slab"
+  },
+  "type=top": {
+   "model": "blackhole:block/reactor_casing_slab_top"
+  },
+  "type=double": {
+   "model": "blackhole:block/reactor_casing"
+  }
+ }
+}

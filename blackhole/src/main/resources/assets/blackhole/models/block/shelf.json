@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/orientable",
+ "textures": {
+  "front": "blackhole:block/shelf_front",
+  "side": "blackhole:block/shelf_side",
+  "top": "blackhole:block/shelf_side"
+ }
+}

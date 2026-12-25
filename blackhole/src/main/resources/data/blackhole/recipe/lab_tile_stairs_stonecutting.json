@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": "blackhole:lab_tile",
+ "result": {
+  "id": "blackhole:lab_tile_stairs",
+  "count": 1
+ }
+}

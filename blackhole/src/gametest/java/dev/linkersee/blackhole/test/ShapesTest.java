@@ -13,7 +13,8 @@ import net.minecraft.world.level.block.FenceBlock;
 /** Stairs, slabs, fences and trapdoors: they exist, have recipes and drops, join up and look right. */
 public class ShapesTest implements FabricClientGameTest {
     private static final String[] BASES = {"lab_wall", "lab_wall_cracked", "lab_wall_stained", "lab_wall_stencil",
-            "lab_floor", "lab_floor_stained", "floor_grate", "rusty_panel", "hazard", "vent"};
+            "lab_floor", "lab_floor_stained", "floor_grate", "rusty_panel", "hazard", "vent",
+            "lab_tile", "lab_concrete", "scorched_wall", "scorched_floor", "reactor_casing", "anomaly_stone"};
     private static final String[] KINDS = {"stairs", "slab", "fence", "trapdoor"};
 
     @Override
@@ -37,7 +38,7 @@ public class ShapesTest implements FabricClientGameTest {
             // One row per material: stairs, a double run of fence, a slab, trapdoors shut and open.
             for (int i = 0; i < BASES.length; i++) {
                 String name = "blackhole:" + BASES[i];
-                int x = -10 + i * 2;
+                int x = -16 + i * 2;
                 server.runCommand("setblock " + x + " -60 4 " + name);
                 server.runCommand("setblock " + x + " -60 3 " + name + "_stairs[facing=south]");
                 server.runCommand("setblock " + x + " -60 2 " + name + "_slab");
@@ -71,7 +72,7 @@ public class ShapesTest implements FabricClientGameTest {
             context.getInput().pressKey(options -> options.keyInventory);
             context.waitTicks(10);
             context.runOnClient(client -> {
-                size("lab_blocks", 32 + BASES.length * KINDS.length);
+                size("lab_blocks", 46 + BASES.length * KINDS.length);
                 size("lab", 5);
             });
             context.takeScreenshot("s3_inventory");
