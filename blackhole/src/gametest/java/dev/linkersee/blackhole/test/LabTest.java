@@ -161,12 +161,22 @@ public class LabTest implements FabricClientGameTest {
             view(context, server, 0.5, 2.5, 12.5, 0, 8, "01_hall");
             view(context, server, 0.5, 2.5, 21.5, 0, 15, "02_terminal");
             server.runCommand("gamemode spectator @a");
+            server.runCommand("effect give @a minecraft:night_vision 600 0 true");
             int n = 0;
             for (LabLayout.Type type : LabLayout.Type.values()) {
                 var room = LAYOUT.rooms(type).stream().findFirst();
                 if (room.isEmpty()) continue;
                 look(context, server, room.get(), "03_" + (char) ('a' + n++) + "_" + type.name().toLowerCase(java.util.Locale.ROOT));
             }
+            // The stairs, from the foot and from the top.
+            var well = LAYOUT.rooms(LabLayout.Type.STAIRS).stream().filter(r -> r.y() == 0).findFirst().orElseThrow();
+            BlockPos landing = well.centre(FLOOR);
+            server.runCommand("tp @a " + (landing.getX() - 7.3) + " " + (landing.getY() - 11) + " " + (landing.getZ() - 5.5) + " -90 -30");
+            context.waitTicks(20);
+            context.takeScreenshot("04a_stairs_up");
+            server.runCommand("tp @a " + (landing.getX() + 7.5) + " " + (landing.getY() + 2) + " " + (landing.getZ() - 5.5) + " 90 35");
+            context.waitTicks(20);
+            context.takeScreenshot("04b_stairs_down");
             server.runCommand("tp @a 0.5 40 20 0 90");
             context.waitTicks(40);
             context.takeScreenshot("04_from_above");
@@ -181,14 +191,15 @@ public class LabTest implements FabricClientGameTest {
                 var terminal = (TerminalBlockEntity) s.overworld().getBlockEntity(at);
                 terminal.use(s.getPlayerList().getPlayers().get(0));
                 if (terminal.racksLeft() != halls.size() * 16) throw new AssertionError("racks: " + terminal.racksLeft());
+                if (terminal.hallsLeft() != halls.size()) throw new AssertionError("halls: " + terminal.hallsLeft());
             });
             server.runCommand("kill @e[type=blackhole:sanitar]");
             server.runCommand("kill @e[type=blackhole:sanitar_burner]");
             context.waitTicks(30);
-            view(context, server, 0.5, 1.5, 15.5, 0, 0, "06a_ignition");
+            view(context, server, 0.5, 1.5, 9.5, 0, 0, "06a_ignition");
             context.waitTicks(30);
-            view(context, server, 0.5, 1.5, 16.5, 0, 0, "06b_stable");
-            view(context, server, 0.5, 1.5, 19.5, 0, 0, "06c_near");
+            view(context, server, 0.5, 1.5, 10.5, 0, 0, "06b_stable");
+            view(context, server, 0.5, 1.5, 12.5, 0, 0, "06c_near");
             context.waitTicks(100);
 
             // Every hall is visited and wrecked, as a player would do it.
@@ -233,6 +244,13 @@ public class LabTest implements FabricClientGameTest {
                 server.runCommand("tp @a " + x + ".5 -38 13.5 0 8");
                 context.waitTicks(40);
                 context.takeScreenshot("11_style_" + style.name().toLowerCase(java.util.Locale.ROOT));
+                var other = new LabLayout(new BlockPos(x, -40, 0).asLong());
+                var room = other.rooms(LabLayout.Type.OFFICE).getFirst();
+                server.runCommand("effect give @a minecraft:night_vision 60 0 true");
+                BlockPos centre = room.centre(new BlockPos(x, -40, 0));
+                server.runCommand("tp @a " + (centre.getX() - 0.7) + " " + (centre.getY() + 1.8) + " " + (centre.getZ() - 4.4) + " -10 25");
+                context.waitTicks(30);
+                context.takeScreenshot("12_room_" + style.name().toLowerCase(java.util.Locale.ROOT));
                 x += 400;
             }
         }

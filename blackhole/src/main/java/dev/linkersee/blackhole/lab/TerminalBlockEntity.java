@@ -79,6 +79,15 @@ public final class TerminalBlockEntity extends BlockEntity {
         return racks.size();
     }
 
+    /** Halls with a rack still standing. A hall is a grid cell of the plan, counted from the entrance. */
+    public int hallsLeft() {
+        BlockPos entrance = worldPosition.offset(0, -1, -(LabLayout.PITCH + 6));
+        return (int) racks.stream().map(at -> BlockPos.asLong(
+                Math.floorDiv(at.getX() - entrance.getX() + LabLayout.PITCH / 2, LabLayout.PITCH), 0,
+                Math.floorDiv(at.getZ() - entrance.getZ() + LabLayout.PITCH / 2, LabLayout.PITCH)))
+                .distinct().count();
+    }
+
     void tick() {
         if (!running) return;
         var level = (ServerLevel) this.level;
@@ -131,17 +140,13 @@ public final class TerminalBlockEntity extends BlockEntity {
 
     /** Racks and halls left, and where the nearest of them is. */
     private void report(ServerPlayer player) {
-        var halls = new java.util.HashSet<Long>();
         BlockPos nearest = racks.getFirst();
         for (BlockPos at : racks) {
-            // Halls are a grid cell apart, so the cell names the hall.
-            halls.add(BlockPos.asLong(Math.floorDiv(at.getX() - worldPosition.getX() + 10, LabLayout.PITCH), at.getY() >> 3,
-                    Math.floorDiv(at.getZ() - worldPosition.getZ() + 4, LabLayout.PITCH)));
             if (at.distSqr(player.blockPosition()) < nearest.distSqr(player.blockPosition())) nearest = at;
         }
         int height = nearest.getY() - player.getBlockY();
         String level = height < -4 ? "below" : height > 4 ? "above" : "level";
-        player.sendOverlayMessage(Component.translatable("blackhole.servers", racks.size(), total, halls.size(),
+        player.sendOverlayMessage(Component.translatable("blackhole.servers", racks.size(), total, hallsLeft(),
                 (int) Math.sqrt(nearest.distSqr(player.blockPosition())), Component.translatable("blackhole.servers." + level)));
     }
 

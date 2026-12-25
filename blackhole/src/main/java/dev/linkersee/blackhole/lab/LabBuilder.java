@@ -62,6 +62,7 @@ public final class LabBuilder {
         shell.corridor(Side.SOUTH);
         var inside = new LabBuilder(layout, room, new Canvas(level, clip, centre, room.turns()));
         inside.furnish();
+        inside.tear();
         inside.staff();
     }
 
@@ -443,6 +444,27 @@ public final class LabBuilder {
         }
     }
 
+    /** In a consumed laboratory a bite is missing from one corner of most rooms, and what was in it hangs in the air. */
+    private void tear() {
+        Type type = room.type();
+        if (style != Style.CONSUMED || type == Type.ENTRANCE || type == Type.HALL || type == Type.STAIRS
+                || type == Type.DATACENTRE) {
+            return;
+        }
+        int centre = room.half() - 3;
+        for (int dx = 2; dx <= room.half(); dx++) {
+            for (int dz = 2; dz <= room.half(); dz++) {
+                int far = (dx - centre) * (dx - centre) + (dz - centre) * (dz - centre);
+                if (far > 7) continue;
+                set(dx, 0, dz, Blocks.AIR);
+                set(dx, -1, dz, LabBlocks.ANOMALY);
+                for (int dy = 1; dy <= 4; dy++) set(dx, dy, dz, Blocks.AIR);
+                int roll = canvas.roll(dx, 7, dz);
+                if (roll < 45) set(dx, 2 + roll % 3, dz, roll < 25 ? LabBlocks.ANOMALY : floorBlock(dx, dz));
+            }
+        }
+    }
+
     private void staff() {
         if (!(canvas.level() instanceof ServerLevelAccessor world)) return;
         boolean burnt = style == Style.BURNT;
@@ -451,7 +473,8 @@ public final class LabBuilder {
                 mob(world, LabMobs.SANITAR, 0, -2);
                 mob(world, LabMobs.SANITAR, -2, 0);
             }
-            case QUARTERS, CANTEEN, ARCHIVE, MEDBAY, STORAGE -> mob(world, burnt ? LabMobs.BURNER : LabMobs.SANITAR, 0, 0);
+            case QUARTERS, CANTEEN, ARCHIVE, MEDBAY, STORAGE ->
+                    mob(world, burnt && canvas.roll(0, 9, 0) < 40 ? LabMobs.BURNER : LabMobs.SANITAR, 0, 0);
             case CONTAINMENT, REACTOR -> mob(world, LabMobs.BURNER, 0, -h() + 1);
             case DATACENTRE -> {
                 mob(world, LabMobs.BURNER, 0, -2);
@@ -494,7 +517,17 @@ public final class LabBuilder {
         }
         // A rail round the opening upstairs.
         BlockState rail = LabBlocks.GRATE_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true).setValue(FenceBlock.WEST, true);
-        for (int dx = -1; dx <= 4; dx++) canvas.set(dx, rise + 1, -4, rail);
+        for (int dx = 0; dx <= 4; dx++) {
+            canvas.set(dx, rise + 1, -4, rail);
+            canvas.set(dx, rise + 1, -8, rail);
+        }
+        BlockState end = LabBlocks.GRATE_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
+        for (int dz = -7; dz <= -5; dz++) canvas.set(0, rise + 1, dz, end);
+        // The corners turn.
+        canvas.set(0, rise + 1, -4, LabBlocks.GRATE_FENCE.defaultBlockState()
+                .setValue(FenceBlock.EAST, true).setValue(FenceBlock.NORTH, true));
+        canvas.set(0, rise + 1, -8, LabBlocks.GRATE_FENCE.defaultBlockState()
+                .setValue(FenceBlock.EAST, true).setValue(FenceBlock.SOUTH, true));
     }
 
     /** A ladder up from the entrance to a hatch in the ground. */
