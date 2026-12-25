@@ -38,9 +38,9 @@ abstract class HumanoidModelMixin {
         float time = state.ageInTicks;
         float shake = spraying ? (float) Math.sin(time * 3.1f) * 0.035f : (float) Math.sin(time * 0.09f) * 0.025f;
         float aim = head.xRot * (spraying ? 1 : 0.5f);
-        main.xRot = (spraying ? -1.35f : -0.85f) + aim + shake;
+        main.xRot = (spraying ? -1.52f : -1.15f) + aim + shake;
         main.yRot = -0.1f * side;
-        support.xRot = (spraying ? -1.45f : -1.0f) + aim - shake;
+        support.xRot = (spraying ? -1.6f : -1.3f) + aim - shake;
         support.yRot = 0.7f * side;
         if (spraying) body.yRot = -0.18f * side;
     }

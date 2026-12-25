@@ -22,8 +22,8 @@ final class FinaleShot {
     private static final float[] TIMES = {CUT, 80, 140, 200, 226, 240, LEAVE + 15};
     private static final Vec3[] PLACES = {new Vec3(-14, 5, -26), new Vec3(-9, 13, -32), new Vec3(2, 26, -38),
             new Vec3(12, 29, -34), new Vec3(11, 30, -31), new Vec3(8, 31, -39), new Vec3(5, 33, -46)};
-    private static final Vec3[] TARGETS = {new Vec3(0, 6, 0), new Vec3(0, 16, 0), new Vec3(0, 30, 0),
-            new Vec3(0, 37, 0), new Vec3(0, 40, 0), new Vec3(0, 32, 0), new Vec3(0, 20, 0)};
+    private static final Vec3[] TARGETS = {new Vec3(0, 10, 0), new Vec3(0, 27, 0), new Vec3(0, 35, 0),
+            new Vec3(0, 40, 0), new Vec3(0, 41, 0), new Vec3(0, 32, 0), new Vec3(0, 20, 0)};
     private static final Vec3[] LENS = {lens(62), lens(60), lens(68), lens(58), lens(50), lens(76), lens(68)};
 
     private FinaleShot() {

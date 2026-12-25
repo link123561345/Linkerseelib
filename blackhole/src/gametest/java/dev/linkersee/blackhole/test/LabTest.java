@@ -51,8 +51,11 @@ public class LabTest implements FabricClientGameTest {
             server.runCommand("summon blackhole:sanitar -1.2 -59 11 {NoAI:1b,Rotation:[180f,0f],Tags:[\"pose\"]}");
             server.runCommand("summon blackhole:sanitar_burner 1.2 -59 11 {NoAI:1b,Rotation:[180f,0f],Tags:[\"pose\"],"
                     + "equipment:{mainhand:{id:\"blackhole:incinerator\",count:1}}}");
+            server.runCommand("effect give @a minecraft:night_vision 600 0 true");
             view(context, server, 0.5, 1.0, 8.4, 0, 8, "00c_staff");
             view(context, server, 3.6, 1.0, 9.0, 55, 8, "00d_staff_side");
+            server.runCommand("tp @e[type=blackhole:sanitar] 6 -59 11");
+            view(context, server, 4.2, 1.0, 11.0, 90, 8, "00d2_burner_profile");
             server.runCommand("kill @e[tag=pose]");
             context.waitTicks(25);
             view(context, server, 0.5, 1.5, 22.5, 0, 5, "00e_corridor");
@@ -63,6 +66,17 @@ public class LabTest implements FabricClientGameTest {
             server.runCommand("summon blackhole:sanitar_burner 0.5 -59 13 {equipment:{mainhand:{id:\"blackhole:incinerator\",count:1}}}");
             context.waitTicks(32);
             context.takeScreenshot("00g_burner_fires");
+            // The same from the side: the weapon must be level in its hands.
+            server.runCommand("gamemode spectator @a");
+            server.runCommand("tp @a 4.5 -59 10.5 90 5");
+            context.waitTicks(10);
+            server.runCommand("tp @e[type=blackhole:sanitar_burner] 0.5 -59 13");
+            context.waitTicks(8);
+            context.takeScreenshot("00g2_burner_side_a");
+            context.waitTicks(30);
+            context.takeScreenshot("00g3_burner_side_b");
+            server.runCommand("gamemode survival @a");
+            server.runCommand("effect give @a minecraft:resistance 600 4 true");
             server.runCommand("kill @e[type=blackhole:sanitar]");
             server.runCommand("kill @e[type=blackhole:sanitar_burner]");
             server.runCommand("item replace entity @a weapon.mainhand with blackhole:incinerator");
@@ -74,6 +88,7 @@ public class LabTest implements FabricClientGameTest {
             context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
             context.waitTicks(6);
             context.takeScreenshot("00i_fire_behind");
+            server.runCommand("effect clear @a minecraft:night_vision");
             server.runCommand("tp @a 0.5 -59 10.5 90 0");
             context.waitTicks(6);
             context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));

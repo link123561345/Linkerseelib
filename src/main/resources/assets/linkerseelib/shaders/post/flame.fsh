@@ -12,7 +12,7 @@ layout(location = 0) out vec4 fragColor;
 const int JETS_AT = 20;
 const int PER_JET = 9;
 const float FAR = 1.0e7;
-const int STEPS = 30;
+const int STEPS = 44;
 
 float value(int i) {
     uvec4 b = uvec4(texelFetch(DataSampler, ivec2(i, 0), 0) * 255.0 + 0.5);
@@ -120,7 +120,7 @@ void main() {
             vec3 across = rel - way * along;
             // The tail lifts: hot gas rises once it has lost its speed.
             across.y -= u * u * len * 0.07;
-            float wide = 0.045 + len * 0.17 * pow(u, 0.85);
+            float wide = 0.045 + len * 0.2 * pow(u, 0.85);
             if (length(across) > wide * 2.0) continue;
 
             vec3 flow = across * (5.0 / (0.4 + u * 1.6)) + way * (along * 2.6 - time * 17.0) + seed;
@@ -128,7 +128,7 @@ void main() {
             float n2 = noise(flow * 1.7 + vec3(0.0, -time * 6.0, 0.0));
             float r = length(across + (vec3(n1, n2, noise(flow.zxy)) - 0.5) * wide * 1.5 * min(1.0, u * 3.0)) / wide;
             float body = smoothstep(1.05, 0.25, r) * smoothstep(0.0, 0.035, u)
-                    * (1.0 - smoothstep(0.6, 1.12, u + (n1 - 0.5) * 0.8));
+                    * (1.0 - smoothstep(0.7, 1.15, u + (n1 - 0.5) * 0.8));
             // Gaps open towards the end, breaking the jet into tongues.
             body *= smoothstep(u * 0.55 - 0.12, u * 0.55 + 0.2, n1);
             float density = body * power;
@@ -151,7 +151,7 @@ void main() {
     vec2 wobble = vec2(noise(vec3(texCoord * 38.0, time * 9.0)), noise(vec3(texCoord * 38.0 + 17.0, time * 9.0))) - 0.5;
     vec2 uv = clamp(texCoord + wobble * min(haze, 1.2) * 0.018, 0.0, 1.0);
     vec3 behind = texture(SceneSampler, uv).rgb;
-    behind *= 1.0 + min(lamp, vec3(2.2));
+    behind *= 1.0 + min(lamp, vec3(1.3));
     vec3 shine = 1.0 - exp(-emitted * 1.35);
     fragColor = vec4(behind * through + shine * (1.0 - behind * through * 0.6), 1.0);
 }
