@@ -100,7 +100,7 @@ public final class TerminalBlockEntity extends BlockEntity {
     static TerminalBlockEntity alarmAt(ServerLevel level, BlockPos pos) {
         for (TerminalBlockEntity terminal : ALARMS) {
             if (terminal.level == level && terminal.running && !terminal.isRemoved()
-                    && new AABB(terminal.worldPosition).inflate(REACH, 30, REACH).contains(pos.getCenter())) {
+                    && new AABB(terminal.worldPosition).inflate(REACH, 30, REACH).contains(Vec3.atCenterOf(pos))) {
                 return terminal;
             }
         }

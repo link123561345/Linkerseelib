@@ -84,13 +84,17 @@ final class Scientist {
             var random = self.getRandom();
             for (int attempt = 0; attempt < 12; attempt++) {
                 double angle = random.nextDouble() * Math.PI * 2;
-                if (self.randomTeleport(target.getX() + Math.cos(angle) * 2.5, target.getY(),
-                        target.getZ() + Math.sin(angle) * 2.5, false)) break;
+                Vec3 to = new Vec3(target.getX() + Math.cos(angle) * 2.5, target.getY(), target.getZ() + Math.sin(angle) * 2.5);
+                // Only where there is room for him.
+                if (level.noCollision(self, self.getBoundingBox().move(to.subtract(self.position())))) {
+                    self.teleportTo(to.x, to.y, to.z);
+                    break;
+                }
             }
         } else {
             Vec3 pull = self.position().subtract(target.position()).normalize().scale(0.9).add(0, 0.35, 0);
             target.setDeltaMovement(pull);
-            target.hurtMarked = true;
+            ((dev.linkersee.blackhole.mixin.EntityAccess) target).blackhole$markHurt();
         }
         if (target instanceof ServerPlayer player) {
             player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 100, 0, false, false, true));

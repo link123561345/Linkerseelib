@@ -95,7 +95,7 @@ final class StoryClient {
         List<Component> pages = new ArrayList<>();
         for (int page = 1; page <= 2; page++) {
             String key = "blackhole.note." + note.number() + "." + page;
-            if (net.minecraft.client.resources.language.I18n.exists(key)) pages.add(Component.translatable(key, note.code()));
+            if (net.minecraft.locale.Language.getInstance().has(key)) pages.add(Component.translatable(key, note.code()));
         }
         Minecraft.getInstance().gui.setScreen(new BookViewScreen(new BookViewScreen.BookAccess(pages)));
     }
