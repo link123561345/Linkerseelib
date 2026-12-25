@@ -86,7 +86,7 @@ public final class Flowers {
     private static void flower(String name, Holder<MobEffect> stew) {
         Block flower = block(name, p -> new FlowerBlock(stew, 6, p) { }, plant().offsetType(BlockBehaviour.OffsetType.XZ));
         block("potted_" + name, p -> new FlowerPotBlock(flower, p) { },
-                BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY));
+                BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.POPPED));
         var key = ResourceKey.create(Registries.ITEM, id(name));
         ITEMS.add(Registry.register(BuiltInRegistries.ITEM, key, new BlockItem(flower,
                 new Item.Properties().setId(key).useBlockDescriptionPrefix()
@@ -96,7 +96,7 @@ public final class Flowers {
 
     private static BlockBehaviour.Properties plant() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak()
-                .sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY);
+                .sound(SoundType.GRASS).pushReaction(PushReaction.POPPED);
     }
 
     private static Block block(String name, java.util.function.Function<BlockBehaviour.Properties, Block> make,
