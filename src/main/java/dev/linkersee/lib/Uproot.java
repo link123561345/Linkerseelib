@@ -19,8 +19,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Uproot {
     private static final int FLIGHT_TICKS = 100;
     // Every flying block is an entity to simulate, send and draw: one column in this many gets one, up to a limit.
-    private static final int SHOWN_EVERY = 4;
-    private static final int MAX_FLYING = 160;
+    private static final int SHOWN_EVERY = 3;
+    private static final int MAX_FLYING = 240;
 
     private final ServerLevel level;
     private final Vec3 target;
