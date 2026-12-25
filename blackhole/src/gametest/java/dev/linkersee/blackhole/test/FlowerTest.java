@@ -99,27 +99,46 @@ public class FlowerTest implements FabricClientGameTest {
                 if (hit == null) throw new AssertionError("no plains to look at");
                 return hit.getFirst();
             });
-            server.runCommand("tp @a " + forest.getX() + " 150 " + forest.getZ());
-            context.waitTicks(300);
-            BlockPos grown = server.computeOnServer(s -> {
-                var level = s.overworld();
-                int count = 0;
-                BlockPos first = null;
-                for (int x = forest.getX() - 112; x <= forest.getX() + 112; x++) {
-                    for (int z = forest.getZ() - 112; z <= forest.getZ() + 112; z++) {
-                        if (!level.hasChunk(x >> 4, z >> 4)) continue;
-                        BlockPos top = level.getHeightmapPos(
-                                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
-                        if (ours(level.getBlockState(top).getBlock())) {
-                            count++;
-                            if (first == null) first = top;
+            context.runOnClient(client -> client.options.renderDistance().set(16));
+            BlockPos grown = null;
+            // A patch is one in a few dozen chunks, so several stretches of country are looked over.
+            for (int step = 0; step < 4 && grown == null; step++) {
+                int cx = forest.getX() + step * 400;
+                server.runCommand("tp @a " + cx + " 150 " + forest.getZ());
+                context.waitTicks(400);
+                grown = server.computeOnServer(s -> {
+                    var level = s.overworld();
+                    int count = 0;
+                    int vanilla = 0;
+                    int chunks = 0;
+                    BlockPos first = null;
+                    for (int x = cx - 240; x <= cx + 240; x++) {
+                        for (int z = forest.getZ() - 240; z <= forest.getZ() + 240; z++) {
+                            if (!level.hasChunk(x >> 4, z >> 4)) continue;
+                            if ((x & 15) == 0 && (z & 15) == 0) chunks++;
+                            // From the surface down through any canopy.
+                            BlockPos.MutableBlockPos at = level.getHeightmapPos(
+                                    net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, new BlockPos(x, 0, z)).mutable();
+                            for (int down = 0; down < 24; down++, at.move(0, -1, 0)) {
+                                var state = level.getBlockState(at);
+                                if (state.is(BlockTags.SMALL_FLOWERS)) {
+                                    if (ours(state.getBlock())) {
+                                        count++;
+                                        if (first == null) first = at.immutable();
+                                    } else {
+                                        vanilla++;
+                                    }
+                                }
+                            }
                         }
                     }
-                }
-                System.out.println("FlowerTest: " + count + " flowers grown near " + forest + ", one at " + first);
-                if (first == null) throw new AssertionError("none grew by themselves");
-                return first;
-            });
+                    System.out.println("FlowerTest: " + count + " of ours, " + vanilla + " vanilla, in " + chunks
+                            + " chunks at " + cx + " biome " + level.getBiome(new BlockPos(cx, 70, forest.getZ())).getRegisteredName()
+                            + ", one at " + first);
+                    return first;
+                });
+            }
+            if (grown == null) throw new AssertionError("none grew by themselves");
             server.runCommand("tp @a " + (grown.getX() + 0.5) + " " + (grown.getY() + 2) + " " + (grown.getZ() - 4) + " 0 30");
             context.waitTicks(60);
             context.takeScreenshot("41_grown");
