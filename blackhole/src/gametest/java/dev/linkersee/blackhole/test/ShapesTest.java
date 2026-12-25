@@ -72,7 +72,7 @@ public class ShapesTest implements FabricClientGameTest {
             context.getInput().pressKey(options -> options.keyInventory);
             context.waitTicks(10);
             context.runOnClient(client -> {
-                size("lab_blocks", 46 + BASES.length * KINDS.length);
+                size("lab_blocks", 50 + BASES.length * KINDS.length);
                 size("lab", 5);
             });
             context.takeScreenshot("s3_inventory");
