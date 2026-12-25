@@ -52,8 +52,8 @@ final class StoryClient {
         var siren = new Envelope(0.2f, 0.2f, 0.4f);
         Linkerseelib.register((signals, mixer, dt) -> {
             float sick = dirt.update(Math.clamp((exposure - 30) / 70, 0, 1), dt);
-            mixer.request(Channel.NOISE, sick * 0.7f);
-            mixer.request(Channel.WARP, sick * sick * 0.6f);
+            mixer.request(Channel.NOISE, sick * 0.4f);
+            mixer.request(Channel.WARP, sick * sick * 0.4f);
             mixer.request(Channel.DESATURATION, sick * 0.5f);
             // A red beat from the lights of the alarm.
             float beat = siren.update(alarm && ticks / 15 % 2 == 0 ? 1 : 0, dt);

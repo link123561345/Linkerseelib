@@ -14,6 +14,16 @@ It comes in three kinds: **sealed** (clean and guarded), **burnt** (soot, broken
 - The terminal in the main hall restarts the experiment. Small black holes then form, two at a time, only above singularity emitters (main hall, containment, reactor).
 - The data centre is split into two to four halls on the lower floor, reached by stairs. Racks can only be broken while the experiment runs; the terminal message shows how many are left and where the nearest one is. Breaking all of them closes the holes and awards the "New World" advancement and the Hole Artifact.
 
+### Story and survival (7.0)
+
+- **Doors.** Sealed bulkheads cannot be broken. Stairs down need the blue card (guard post). The data halls need, in order, the red card, a code, the yellow card (archive, lower floor) and a second code. Codes are in the scientists' notes and differ between laboratories.
+- **Head Scientist.** Wakes when the terminal starts. Puts the lamps out, steps to your side or drags you to him. Always drops the red card, his goggles (night vision while worn, never wear out) and two mysterious stones.
+- **Radiation.** Rises near holes and in the critical phase. Above 40% the screen breaks up and there is whispering, above 70% you weaken, at 100% you take damage. The hazmat suit stops it; decontamination pads (entrance, medbay) wash it off; a deactivator removes it at once (shapeless: mysterious stone, glass bottle, redstone). Mysterious stone sometimes drops from anomaly stone and lies in chests.
+- **Notes and audio logs.** Right-click to read or play.
+- **Alarm.** Ten minutes after the start comes the critical phase: more holes and rising radiation everywhere.
+
+Key cards lie in one chest each. Walls can still be mined, so the doors can be dug around.
+
 Creative mode has two tabs: **Laboratory: Blocks** and **Laboratory: Items**. The sixteen plain building blocks (walls, floors, tile, concrete, scorched blocks, reactor casing, anomaly stone, grate and more) also come as stairs, slabs, fences and trapdoors, made at a crafting table or a stonecutter. Trapdoors open by hand.
 
 ## 4.0: staff, incinerator, ending
