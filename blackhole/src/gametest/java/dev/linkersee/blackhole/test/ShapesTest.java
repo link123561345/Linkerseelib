@@ -57,7 +57,7 @@ public class ShapesTest implements FabricClientGameTest {
                     throw new AssertionError("fences do not join: " + state);
                 }
             });
-            server.runCommand("tp @a -1 -55 -7 0 32");
+            server.runCommand("tp @a -1 -56 -5 0 35");
             context.waitTicks(40);
             context.takeScreenshot("s1_shapes");
             server.runCommand("tp @a -5 -57 10 180 25");
@@ -72,7 +72,7 @@ public class ShapesTest implements FabricClientGameTest {
             context.waitTicks(10);
             context.runOnClient(client -> {
                 size("lab_blocks", 32 + BASES.length * KINDS.length);
-                size("lab", 6);
+                size("lab", 5);
             });
             context.takeScreenshot("s3_inventory");
             context.runOnClient(client -> client.gui.setScreen(null));
