@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "key": {
+  "#": "blackhole:lab_floor"
+ },
+ "pattern": [
+  "###"
+ ],
+ "result": {
+  "id": "blackhole:lab_floor_slab",
+  "count": 6
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "key": {
+  "#": "blackhole:vent",
+  "I": "minecraft:iron_ingot"
+ },
+ "pattern": [
+  "#I#",
+  "#I#"
+ ],
+ "result": {
+  "id": "blackhole:vent_fence",
+  "count": 3
+ }
+}

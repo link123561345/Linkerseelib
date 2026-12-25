@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "key": {
+  "#": "blackhole:rusty_panel"
+ },
+ "pattern": [
+  "###"
+ ],
+ "result": {
+  "id": "blackhole:rusty_panel_slab",
+  "count": 6
+ }
+}

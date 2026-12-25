@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": "blackhole:vent",
+ "result": {
+  "id": "blackhole:vent_fence",
+  "count": 1
+ }
+}

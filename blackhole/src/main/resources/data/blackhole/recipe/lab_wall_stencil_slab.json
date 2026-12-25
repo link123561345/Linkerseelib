@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "key": {
+  "#": "blackhole:lab_wall_stencil"
+ },
+ "pattern": [
+  "###"
+ ],
+ "result": {
+  "id": "blackhole:lab_wall_stencil_slab",
+  "count": 6
+ }
+}

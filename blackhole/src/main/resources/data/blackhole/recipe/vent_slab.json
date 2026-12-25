@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "key": {
+  "#": "blackhole:vent"
+ },
+ "pattern": [
+  "###"
+ ],
+ "result": {
+  "id": "blackhole:vent_slab",
+  "count": 6
+ }
+}

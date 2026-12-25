@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": "blackhole:floor_grate",
+ "result": {
+  "id": "blackhole:floor_grate_trapdoor",
+  "count": 1
+ }
+}

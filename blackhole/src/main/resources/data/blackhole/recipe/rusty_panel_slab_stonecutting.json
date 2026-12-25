@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": "blackhole:rusty_panel",
+ "result": {
+  "id": "blackhole:rusty_panel_slab",
+  "count": 2
+ }
+}

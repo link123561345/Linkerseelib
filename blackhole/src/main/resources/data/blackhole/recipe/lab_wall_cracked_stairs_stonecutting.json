@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": "blackhole:lab_wall_cracked",
+ "result": {
+  "id": "blackhole:lab_wall_cracked_stairs",
+  "count": 1
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": "blackhole:hazard",
+ "result": {
+  "id": "blackhole:hazard_trapdoor",
+  "count": 1
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "key": {
+  "#": "blackhole:floor_grate",
+  "I": "minecraft:iron_ingot"
+ },
+ "pattern": [
+  "#I#",
+  "#I#"
+ ],
+ "result": {
+  "id": "blackhole:floor_grate_fence",
+  "count": 3
+ }
+}

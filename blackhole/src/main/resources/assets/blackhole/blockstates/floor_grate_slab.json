@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "blackhole:block/floor_grate_slab"
+  },
+  "type=top": {
+   "model": "blackhole:block/floor_grate_slab_top"
+  },
+  "type=double": {
+   "model": "blackhole:block/floor_grate"
+  }
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/fence_inventory",
+ "textures": {
+  "texture": "blackhole:block/lab_floor_stained"
+ }
+}

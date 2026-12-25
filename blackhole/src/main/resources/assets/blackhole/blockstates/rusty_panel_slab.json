@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "blackhole:block/rusty_panel_slab"
+  },
+  "type=top": {
+   "model": "blackhole:block/rusty_panel_slab_top"
+  },
+  "type=double": {
+   "model": "blackhole:block/rusty_panel"
+  }
+ }
+}

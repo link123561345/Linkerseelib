@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/outer_stairs",
+ "textures": {
+  "bottom": "blackhole:block/lab_wall",
+  "top": "blackhole:block/lab_wall",
+  "side": "blackhole:block/lab_wall"
+ }
+}

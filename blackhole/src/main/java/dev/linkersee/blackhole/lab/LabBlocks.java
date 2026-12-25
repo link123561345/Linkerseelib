@@ -17,12 +17,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 
 /** Everything the laboratory is made of. */
 public final class LabBlocks {
-    private static final List<Item> TAB = new ArrayList<>();
+    // Declared first: the blocks below fill them as the class loads.
+    private static final List<Item> BLOCK_TAB = new ArrayList<>();
+    private static final List<Item> ITEM_TAB = new ArrayList<>();
 
     public static final Block WALL = block("lab_wall", Block::new, solid());
     public static final Block CRACKED = block("lab_wall_cracked", Block::new, solid());
@@ -63,6 +70,20 @@ public final class LabBlocks {
     public static final Block SHARDS = block("glass_shards", FlatBlock::new, thin().noCollision().strength(0.1f));
     public static final Block SLUDGE = block("sludge", FlatBlock::new, thin().noCollision().strength(0.1f).lightLevel(s -> 3));
 
+    static {
+        // The plain building blocks also come as stairs, slabs, fences and trapdoors.
+        shapes("lab_wall", WALL);
+        shapes("lab_wall_cracked", CRACKED);
+        shapes("lab_wall_stained", STAINED);
+        shapes("lab_wall_stencil", STENCIL);
+        shapes("lab_floor", FLOOR);
+        shapes("lab_floor_stained", STAINED_FLOOR);
+        shapes("floor_grate", GRATE);
+        shapes("rusty_panel", RUSTY);
+        shapes("hazard", HAZARD);
+        shapes("vent", VENT);
+    }
+
     public static final Item ARTIFACT = item("hole_artifact", ArtifactItem::new,
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
@@ -74,10 +95,15 @@ public final class LabBlocks {
     }
 
     public static void register() {
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("lab_blocks"), FabricCreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.blackhole.blocks"))
+                .icon(() -> new ItemStack(WALL))
+                .displayItems((parameters, output) -> BLOCK_TAB.forEach(output::accept))
+                .build());
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("lab"), FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.blackhole"))
                 .icon(() -> new ItemStack(ARTIFACT))
-                .displayItems((parameters, output) -> TAB.forEach(output::accept))
+                .displayItems((parameters, output) -> ITEM_TAB.forEach(output::accept))
                 .build());
         LabMobs.register();
         LabStructure.register();
@@ -98,14 +124,27 @@ public final class LabBlocks {
     private static Block block(String name, Function<BlockBehaviour.Properties, Block> make, BlockBehaviour.Properties properties) {
         var key = ResourceKey.create(Registries.BLOCK, id(name));
         Block block = Registry.register(BuiltInRegistries.BLOCK, key, make.apply(properties.setId(key)));
-        item(name, p -> new BlockItem(block, p.useBlockDescriptionPrefix()), new Item.Properties());
+        BLOCK_TAB.add(register(name, p -> new BlockItem(block, p.useBlockDescriptionPrefix()), new Item.Properties()));
         return block;
     }
 
+    private static void shapes(String name, Block base) {
+        // Anonymous subclasses: some of these constructors are not public.
+        block(name + "_stairs", p -> new StairBlock(base.defaultBlockState(), p) { }, solid());
+        block(name + "_slab", SlabBlock::new, solid());
+        block(name + "_fence", FenceBlock::new, solid());
+        // Copper's set type: sounds like metal and, unlike iron, opens by hand.
+        block(name + "_trapdoor", p -> new TrapDoorBlock(BlockSetType.COPPER, p) { }, solid().noOcclusion());
+    }
+
     static Item item(String name, Function<Item.Properties, Item> make, Item.Properties properties) {
-        var key = ResourceKey.create(Registries.ITEM, id(name));
-        Item item = Registry.register(BuiltInRegistries.ITEM, key, make.apply(properties.setId(key)));
-        TAB.add(item);
+        Item item = register(name, make, properties);
+        ITEM_TAB.add(item);
         return item;
+    }
+
+    private static Item register(String name, Function<Item.Properties, Item> make, Item.Properties properties) {
+        var key = ResourceKey.create(Registries.ITEM, id(name));
+        return Registry.register(BuiltInRegistries.ITEM, key, make.apply(properties.setId(key)));
     }
 }

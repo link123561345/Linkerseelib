@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "key": {
+  "#": "blackhole:hazard"
+ },
+ "pattern": [
+  "###"
+ ],
+ "result": {
+  "id": "blackhole:hazard_slab",
+  "count": 6
+ }
+}

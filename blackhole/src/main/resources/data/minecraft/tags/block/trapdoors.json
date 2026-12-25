@@ -1,0 +1,14 @@
+{
+ "values": [
+  "blackhole:lab_wall_trapdoor",
+  "blackhole:lab_wall_cracked_trapdoor",
+  "blackhole:lab_wall_stained_trapdoor",
+  "blackhole:lab_wall_stencil_trapdoor",
+  "blackhole:lab_floor_trapdoor",
+  "blackhole:lab_floor_stained_trapdoor",
+  "blackhole:floor_grate_trapdoor",
+  "blackhole:rusty_panel_trapdoor",
+  "blackhole:hazard_trapdoor",
+  "blackhole:vent_trapdoor"
+ ]
+}

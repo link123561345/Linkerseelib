@@ -1,0 +1,14 @@
+{
+ "values": [
+  "blackhole:lab_wall_stairs",
+  "blackhole:lab_wall_cracked_stairs",
+  "blackhole:lab_wall_stained_stairs",
+  "blackhole:lab_wall_stencil_stairs",
+  "blackhole:lab_floor_stairs",
+  "blackhole:lab_floor_stained_stairs",
+  "blackhole:floor_grate_stairs",
+  "blackhole:rusty_panel_stairs",
+  "blackhole:hazard_stairs",
+  "blackhole:vent_stairs"
+ ]
+}

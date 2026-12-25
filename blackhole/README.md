@@ -12,6 +12,8 @@ An underground dungeon that generates on dry land in new chunks. Its entrance is
 - The terminal in the main hall restarts the experiment: up to three black holes keep forming.
 - The data centre lies at the end of the long corridor. Its racks can only be broken while the experiment runs. Breaking all of them closes the holes and awards the "New World" advancement and the Hole Artifact.
 
+Creative mode has two tabs: **Laboratory: Blocks** and **Laboratory: Items**. The ten plain building blocks (four walls, two floors, grate, rusty panel, hazard, vent) also come as stairs, slabs, fences and trapdoors, made at a crafting table or a stonecutter. Trapdoors open by hand.
+
 ## 4.0: staff, incinerator, ending
 
 - **Sanitar** (yellow suit) strikes with both fists for one heart. **Sanitar Incinerator** raises its flame gun, then sprays; the aim turns slowly, so step aside. They appear only in the laboratory and never spawn naturally.

@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": "blackhole:lab_wall_stained",
+ "result": {
+  "id": "blackhole:lab_wall_stained_fence",
+  "count": 1
+ }
+}

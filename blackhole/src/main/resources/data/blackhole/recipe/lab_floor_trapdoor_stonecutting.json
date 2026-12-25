@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": "blackhole:lab_floor",
+ "result": {
+  "id": "blackhole:lab_floor_trapdoor",
+  "count": 1
+ }
+}
