@@ -2,7 +2,7 @@ plugins {
 	id 'net.fabricmc.fabric-loom'
 }
 
-version = "5.0.0"
+version = "5.0.1"
 base.archivesName = "blackhole"
 
 fabricApi {
