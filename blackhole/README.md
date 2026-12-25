@@ -32,3 +32,7 @@ Creative mode has two tabs: **Laboratory: Blocks** and **Laboratory: Items**. Th
 - **Incinerator**: dropped by about three in ten burners, with whatever fuel was left. Hold use to spray; a full tank lasts 25 seconds. Use it empty, or sneak and use, to load a gas canister. A gauge in the top right shows the tank and your spare canisters.
 - **Gas Canister**: two iron ingots, coal and gunpowder, or a drop from staff (about one in three). Staff never use up fuel; each burner starts with 5 to 78%.
 - **Ending**: when the last data hall falls, the camera climbs out to the surface and a huge black hole takes the top layer of ground within 18 blocks of the hatch. This is permanent and covers soil, grass, sand, gravel, snow and leaves, including any you placed yourself. Preview: `/blackhole finale` (operators only; it really removes the ground).
+
+## Flowers
+
+Twenty small flowers (namespace `moreflowers`), listed in the Natural Blocks tab after lily of the valley. They generate in new chunks by biome (plains and meadows, forests, taiga, swamp and jungle, savanna and cherry grove, snowy and mountain; flower forests have all of them), spread from bone meal, go into flower pots, make dye and suspicious stew, compost, burn and feed bees.

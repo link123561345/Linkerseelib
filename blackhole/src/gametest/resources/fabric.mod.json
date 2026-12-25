@@ -7,7 +7,7 @@
     "fabric-client-gametest": [
       "dev.linkersee.blackhole.test.HoleTest",
       "dev.linkersee.blackhole.test.StoryTest", "dev.linkersee.blackhole.test.LabTest",
-      "dev.linkersee.blackhole.test.ShapesTest"
+      "dev.linkersee.blackhole.test.ShapesTest", "dev.linkersee.blackhole.test.FlowerTest"
     ]
   }
 }

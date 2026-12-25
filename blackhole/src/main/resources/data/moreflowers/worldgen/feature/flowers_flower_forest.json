@@ -1,0 +1,88 @@
+{
+ "type": "minecraft:simple_block",
+ "to_place": {
+  "type": "minecraft:weighted",
+  "entries": [
+   {
+    "data": "moreflowers:lavender",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:hyacinth",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:crimson_rose",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:golden_marigold",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:white_camellia",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:sky_forget_me_not",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:violet_iris",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:pink_hibiscus",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:amber_chrysanthemum",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:midnight_orchid",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:snowdrop",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:buttercup",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:magenta_cosmos",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:cyan_delphinium",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:coral_anemone",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:emerald_bell",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:black_dahlia",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:peach_tulip",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:silver_edelweiss",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:sunburst_zinnia",
+    "weight": 1
+   }
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:simple_block",
+ "to_place": {
+  "type": "minecraft:weighted",
+  "entries": [
+   {
+    "data": "moreflowers:pink_hibiscus",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:midnight_orchid",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:cyan_delphinium",
+    "weight": 1
+   }
+  ]
+ }
+}

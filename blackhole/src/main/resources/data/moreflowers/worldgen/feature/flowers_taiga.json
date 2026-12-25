@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:simple_block",
+ "to_place": {
+  "type": "minecraft:weighted",
+  "entries": [
+   {
+    "data": "moreflowers:lavender",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:emerald_bell",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:black_dahlia",
+    "weight": 1
+   }
+  ]
+ }
+}

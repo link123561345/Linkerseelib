@@ -31,6 +31,7 @@ public final class BlackHoleMod implements ModInitializer {
     @Override
     public void onInitialize() {
         LabBlocks.register();
+        dev.linkersee.blackhole.flowers.Flowers.register();
         PayloadTypeRegistry.clientboundPlay().register(HoleSync.TYPE, HoleSync.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(FinaleSync.TYPE, FinaleSync.CODEC);
         ServerTickEvents.END_LEVEL_TICK.register(Finale::tick);

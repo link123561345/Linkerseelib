@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:simple_block",
+ "to_place": {
+  "type": "minecraft:weighted",
+  "entries": [
+   {
+    "data": "moreflowers:hyacinth",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:crimson_rose",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:violet_iris",
+    "weight": 1
+   },
+   {
+    "data": "moreflowers:peach_tulip",
+    "weight": 1
+   }
+  ]
+ }
+}
