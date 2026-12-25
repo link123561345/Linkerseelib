@@ -51,6 +51,7 @@ public class LabTest implements FabricClientGameTest {
             });
             server.runCommand("kill @e[type=blackhole:sanitar]");
             server.runCommand("kill @e[type=blackhole:sanitar_burner]");
+            server.runCommand("kill @e[type=blackhole:head_scientist]");
             context.waitTicks(30);
 
             // Posed staff, so their models can be looked at.
@@ -85,6 +86,7 @@ public class LabTest implements FabricClientGameTest {
             server.runCommand("effect give @a minecraft:resistance 600 4 true");
             server.runCommand("kill @e[type=blackhole:sanitar]");
             server.runCommand("kill @e[type=blackhole:sanitar_burner]");
+            server.runCommand("kill @e[type=blackhole:head_scientist]");
             server.runCommand("item replace entity @a weapon.mainhand with blackhole:incinerator");
             context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
             context.waitTicks(30);
@@ -195,6 +197,7 @@ public class LabTest implements FabricClientGameTest {
             });
             server.runCommand("kill @e[type=blackhole:sanitar]");
             server.runCommand("kill @e[type=blackhole:sanitar_burner]");
+            server.runCommand("kill @e[type=blackhole:head_scientist]");
             context.waitTicks(30);
             view(context, server, 0.5, 1.5, 9.5, 0, 0, "06a_ignition");
             context.waitTicks(30);
@@ -241,6 +244,7 @@ public class LabTest implements FabricClientGameTest {
                 context.waitTicks(20);
                 server.runCommand("kill @e[type=blackhole:sanitar]");
                 server.runCommand("kill @e[type=blackhole:sanitar_burner]");
+            server.runCommand("kill @e[type=blackhole:head_scientist]");
                 server.runCommand("tp @a " + x + ".5 -38 13.5 0 8");
                 context.waitTicks(40);
                 context.takeScreenshot("11_style_" + style.name().toLowerCase(java.util.Locale.ROOT));
@@ -313,6 +317,7 @@ public class LabTest implements FabricClientGameTest {
                     .use(s.getPlayerList().getPlayers().get(0)));
             server.runCommand("kill @e[type=blackhole:sanitar]");
             server.runCommand("kill @e[type=blackhole:sanitar_burner]");
+            server.runCommand("kill @e[type=blackhole:head_scientist]");
             context.waitTicks(20);
             // Which halls this one has depends on the world, so they are searched for around the terminal.
             server.runOnServer(s -> {
