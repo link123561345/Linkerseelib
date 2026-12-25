@@ -20,7 +20,7 @@ final class FinaleShot {
     // Keyframes of the part above ground: time, where the camera stands and what it looks at (both from the
     // hatch), and the lens.
     private static final float[] TIMES = {CUT, 80, 140, 200, 226, 240, LEAVE + 15};
-    private static final Vec3[] PLACES = {new Vec3(-14, 5, -26), new Vec3(-9, 13, -32), new Vec3(2, 26, -38),
+    private static final Vec3[] PLACES = {new Vec3(-14, 5, -26), new Vec3(-7, 17, -34), new Vec3(2, 26, -38),
             new Vec3(12, 29, -34), new Vec3(11, 30, -31), new Vec3(8, 31, -39), new Vec3(5, 33, -46)};
     private static final Vec3[] TARGETS = {new Vec3(0, 10, 0), new Vec3(0, 27, 0), new Vec3(0, 35, 0),
             new Vec3(0, 40, 0), new Vec3(0, 41, 0), new Vec3(0, 32, 0), new Vec3(0, 20, 0)};

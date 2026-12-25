@@ -15,5 +15,6 @@ An underground dungeon that generates on dry land in new chunks. Its entrance is
 ## 4.0: staff, incinerator, ending
 
 - **Sanitar** (yellow suit) strikes with both fists for one heart. **Sanitar Incinerator** raises its flame gun, then sprays; the aim turns slowly, so step aside. They appear only in the laboratory and never spawn naturally.
-- **Incinerator**: dropped by about three in ten burners. Hold use to spray.
+- **Incinerator**: dropped by about three in ten burners, with whatever fuel was left. Hold use to spray; a full tank lasts 25 seconds. Use it empty, or sneak and use, to load a gas canister. A gauge in the top right shows the tank and your spare canisters.
+- **Gas Canister**: two iron ingots, coal and gunpowder, or a drop from staff (about one in three). Staff never use up fuel; each burner starts with 5 to 78%.
 - **Ending**: when the data centre falls, the camera climbs out to the surface and a huge black hole takes the top layer of ground within 18 blocks of the hatch. This is permanent and covers soil, grass, sand, gravel, snow and leaves, including any you placed yourself. Preview: `/blackhole finale` (operators only; it really removes the ground).

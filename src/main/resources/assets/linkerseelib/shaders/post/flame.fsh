@@ -132,6 +132,8 @@ void main() {
             // Gaps open towards the end, breaking the jet into tongues.
             body *= smoothstep(u * 0.55 - 0.12, u * 0.55 + 0.2, n1);
             float density = body * power;
+            // Watched from outside, fire right against the lens is thinned so it does not wipe out the picture.
+            if (length(start) > 1.6) density *= smoothstep(0.4, 3.0, t0 + step * float(i));
             if (density <= 0.002) continue;
 
             float heat = clamp((1.0 - u * 0.9) * (1.15 - r * 0.6) + (n2 - 0.5) * 0.55, 0.0, 1.0);
