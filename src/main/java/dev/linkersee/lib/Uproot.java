@@ -18,6 +18,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Uproot {
     private static final int FLIGHT_TICKS = 100;
+    // Every flying block is an entity to simulate, send and draw: one column in this many gets one, up to a limit.
+    private static final int SHOWN_EVERY = 4;
+    private static final int MAX_FLYING = 160;
 
     private final ServerLevel level;
     private final Vec3 target;
@@ -74,6 +77,10 @@ public final class Uproot {
             state = level.getBlockState(pos);
         }
         if (!natural(state) || !level.getBlockState(pos.above()).isAir()) return;
+        if (next % SHOWN_EVERY != 0 || flying.size() >= MAX_FLYING) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+            return;
+        }
         var block = FallingBlockEntity.fall(level, pos, state);
         block.disableDrop();
         block.setNoGravity(true);

@@ -17,12 +17,12 @@ void main() {
 
     // Bright things bleed into their surroundings, stretched sideways as through a wide-screen lens.
     vec3 glow = vec3(0.0);
-    for (int i = -6; i <= 6; i++) {
-        float w = 1.0 - abs(float(i)) / 7.0;
-        glow += max(texture(SceneSampler, texCoord + vec2(float(i) * 7.0, 0.0) * px).rgb - 0.72, 0.0) * w;
-        glow += max(texture(SceneSampler, texCoord + vec2(0.0, float(i) * 3.0) * px).rgb - 0.72, 0.0) * w;
+    for (int i = -4; i <= 4; i++) {
+        float w = 1.0 - abs(float(i)) / 5.0;
+        glow += max(texture(SceneSampler, texCoord + vec2(float(i) * 10.0, 0.0) * px).rgb - 0.72, 0.0) * w;
+        glow += max(texture(SceneSampler, texCoord + vec2(0.0, float(i) * 4.0) * px).rgb - 0.72, 0.0) * w;
     }
-    colour += glow * vec3(0.09, 0.08, 0.11);
+    colour += glow * vec3(0.13, 0.115, 0.158);
 
     float luma = dot(colour, vec3(0.2126, 0.7152, 0.0722));
     colour = mix(vec3(luma), colour, 1.08);

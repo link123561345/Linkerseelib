@@ -1,11 +1,41 @@
 {
  "targets": {
+  "fire": {
+   "width": 640,
+   "height": 360
+  },
   "swap": {}
  },
  "passes": [
   {
    "vertex_shader": "minecraft:core/screenquad",
    "fragment_shader": "linkerseelib:post/flame",
+   "inputs": [
+    {
+     "sampler_name": "Depth",
+     "target": "minecraft:main",
+     "use_depth_buffer": true
+    },
+    {
+     "sampler_name": "Data",
+     "location": "linkerseelib:flame",
+     "width": 80,
+     "height": 1,
+     "bilinear": false
+    },
+    {
+     "sampler_name": "Noise",
+     "location": "linkerseelib:noise",
+     "width": 256,
+     "height": 256,
+     "bilinear": true
+    }
+   ],
+   "output": "fire"
+  },
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "linkerseelib:post/flame_over",
    "inputs": [
     {
      "sampler_name": "Scene",
@@ -23,6 +53,11 @@
      "width": 80,
      "height": 1,
      "bilinear": false
+    },
+    {
+     "sampler_name": "Fire",
+     "target": "fire",
+     "bilinear": true
     }
    ],
    "output": "swap"

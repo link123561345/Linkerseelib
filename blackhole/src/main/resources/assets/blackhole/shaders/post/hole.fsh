@@ -2,11 +2,12 @@
 #extension GL_ARB_separate_shader_objects : require
 
 // A Schwarzschild black hole: rays are bent step by step, and the thin disk is lit where they cross its plane.
-// Inside trace() lengths are measured in horizon radii.
+// Inside trace() lengths are measured in horizon radii. This pass runs into a small target and gives only the
+// light (rgb) and how much of the background survives (a); hole_over bends and composes the sharp picture.
 
-uniform sampler2D SceneSampler;
 uniform sampler2D DepthSampler;
 uniform sampler2D DataSampler;
+uniform sampler2D NoiseSampler;
 
 layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
@@ -49,13 +50,14 @@ float hash(vec3 p) {
     return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
 }
 
+// Value noise read from a texture: red and green hold two neighbouring slices of the volume.
 float noise(vec3 x) {
     vec3 i = floor(x);
     vec3 f = fract(x);
     f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
-            mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
-            f.z);
+    vec2 at = i.xy + vec2(37.0, 17.0) * i.z + f.xy;
+    vec2 rg = textureLod(NoiseSampler, fract((at + 0.5) / 256.0), 0.0).rg;
+    return mix(rg.x, rg.y, f.z);
 }
 
 vec3 temperature(float t, float heat) {
@@ -100,8 +102,7 @@ vec4 disk(vec3 at, vec3 ray, Hole h) {
     return vec4(colour * power, clamp(edge * density * 1.3, 0.0, 0.97) * clamp(h.bright, 0.0, 1.0));
 }
 
-void trace(Hole h, vec3 origin, vec3 dir, float sceneDist, inout vec3 light, inout float through,
-        inout vec3 bentDir, inout float bentAt) {
+void trace(Hole h, vec3 origin, vec3 dir, float sceneDist, inout vec3 light, inout float through) {
     if (h.rs <= 0.001) return;
     float reach = max(h.outer * 1.25, 15.0);
     vec3 p = (origin - h.centre) / h.rs;
@@ -114,6 +115,12 @@ void trace(Hole h, vec3 origin, vec3 dir, float sceneDist, inout vec3 light, ino
     p += dir * enter;
 
     vec3 v = dir;
+    // A ray that passes well outside the disk and nowhere near a jet lights nothing: no need to follow it.
+    float miss = length(cross(p, v));
+    if (miss > h.outer * 1.05 + 3.0) {
+        vec3 across = cross(v, h.normal);
+        if (h.jet <= 0.01 || abs(dot(p, across)) > 3.0 * max(length(across), 1.0e-3)) return;
+    }
     vec3 momentum = cross(p, v);
     float h2 = dot(momentum, momentum);
     vec3 own = vec3(0.0);
@@ -121,7 +128,7 @@ void trace(Hole h, vec3 origin, vec3 dir, float sceneDist, inout vec3 light, ino
     bool escaped = false;
     vec3 warm = mix(vec3(1.0, 0.50, 0.16), vec3(0.5, 0.7, 1.0), h.heat);
 
-    for (int i = 0; i < 220; i++) {
+    for (int i = 0; i < 160; i++) {
         float r2 = dot(p, p);
         float r = sqrt(r2);
         if (r < 1.0) break;
@@ -129,7 +136,8 @@ void trace(Hole h, vec3 origin, vec3 dir, float sceneDist, inout vec3 light, ino
             escaped = true;
             break;
         }
-        float dt = clamp(r * 0.085, 0.045, 2.0);
+        // Fine steps where rays bend hard, long ones out where they are nearly straight.
+        float dt = clamp(r * (r < 6.0 ? 0.09 : 0.125), 0.05, 2.6);
         // Past a block nothing is lit any more; the ray is only followed to see where it ends up.
         float open = step(walked, sceneDist);
         v -= 1.5 * h2 * p / (r2 * r2 * r) * dt;
@@ -170,11 +178,6 @@ void trace(Hole h, vec3 origin, vec3 dir, float sceneDist, inout vec3 light, ino
 
     light = own + clear * light;
     through *= clear;
-    if (escaped) {
-        float keep = smoothstep(reach * 0.22, reach * 0.72, sqrt(h2));
-        bentDir = normalize(mix(normalize(v), dir, keep));
-        bentAt = length(h.centre);
-    }
 }
 
 vec3 unproject(mat4 inverseViewProjection, vec2 ndc, float z) {
@@ -192,7 +195,7 @@ float distanceAt(mat4 inverseViewProjection, vec2 uv, bool zeroToOne, vec3 origi
 
 // The shock wave, the sparks and the afterglow; all of it is light added on top.
 void blast(Hole h, mat4 viewProjection, vec3 origin, vec3 dir, float sceneDist, float aspect,
-        inout vec3 light, inout vec2 uv) {
+        inout vec3 light) {
     vec3 c = h.centre - origin;
     float along = dot(c, dir);
     float away = length(cross(c, dir));
@@ -210,11 +213,6 @@ void blast(Hole h, mat4 viewProjection, vec3 origin, vec3 dir, float sceneDist, 
             if (depth < sceneDist) {
                 vec3 colour = mix(vec3(0.62, 0.80, 1.0), vec3(1.0, 0.38, 0.08), smoothstep(0.05, 0.8, h.wave));
                 light += colour * shell * fade * 2.4;
-            }
-            if (clip.w > 0.0) {
-                vec2 centreUv = clip.xy / clip.w * 0.5 + 0.5;
-                float bend = exp(-pow((away - size) / (0.16 * size + 0.4), 2.0));
-                uv -= normalize(texCoord - centreUv + 1.0e-5) * bend * 0.035 * fade;
             }
         }
         float denom = dot(dir, h.normal);
@@ -277,29 +275,11 @@ void blast(Hole h, mat4 viewProjection, vec3 origin, vec3 dir, float sceneDist, 
     }
 }
 
-// Space around a hole goes dark, which lets the disk stand out against any sky.
-float darkness(Hole h, vec3 origin, vec3 dir, float sceneDist) {
-    if (h.rs <= 0.001) return 1.0;
-    vec3 c = h.centre - origin;
-    float along = dot(c, dir);
-    if (along <= 0.0) return 1.0;
-    float impact = length(cross(c, dir)) / h.rs;
-    float behind = smoothstep(along * 0.75, along * 1.05, sceneDist);
-    float strength = 0.9 * clamp(h.bright, 0.0, 1.0);
-    return 1.0 - strength * behind * (1.0 - smoothstep(2.6, max(h.outer * 1.35, 9.0), impact));
-}
-
-float mirror(float x) {
-    return 1.0 - abs(1.0 - mod(x, 2.0));
-}
-
 void main() {
     mat4 inverseViewProjection = matrix(0);
     mat4 viewProjection = matrix(16);
     bool zeroToOne = value(33) > 0.5;
     int count = int(value(34) + 0.5);
-    float flash = value(35);
-    vec2 size = vec2(textureSize(SceneSampler, 0));
 
     vec2 ndc = texCoord * 2.0 - 1.0;
     vec3 a = unproject(inverseViewProjection, ndc, 0.7);
@@ -312,44 +292,16 @@ void main() {
     vec3 dir = normalize(b - a);
     vec3 origin = a - dir * dot(a, dir);
     float sceneDist = distanceAt(inverseViewProjection, texCoord, zeroToOne, origin, dir);
+    // The target is wide-screen whatever the window is; the shape of the window comes from the projection.
+    float aspect = length(unproject(inverseViewProjection, vec2(1.0, 0.0), 0.5) - unproject(inverseViewProjection, vec2(0.0), 0.5))
+            / length(unproject(inverseViewProjection, vec2(0.0, 1.0), 0.5) - unproject(inverseViewProjection, vec2(0.0), 0.5));
 
     vec3 light = vec3(0.0);
     float through = 1.0;
-    vec3 bentDir = dir;
-    float bentAt = -1.0;
-    Hole holes[4];
     for (int i = 0; i < count; i++) {
-        holes[i] = hole(i);
-        trace(holes[i], origin, dir, sceneDist, light, through, bentDir, bentAt);
+        Hole h = hole(i);
+        trace(h, origin, dir, sceneDist, light, through);
+        blast(h, viewProjection, origin, dir, sceneDist, aspect, light);
     }
-
-    vec2 uv = texCoord;
-    vec2 lensed = texCoord;
-    float lens = 0.0;
-    if (bentAt >= 0.0) {
-        vec4 clip = viewProjection * vec4(bentDir, 0.0);
-        if (clip.w > 1.0e-5) {
-            vec2 target = clip.xy / clip.w * 0.5 + 0.5;
-            target = vec2(mirror(target.x), mirror(target.y));
-            // Something standing in front of the hole must not show up inside the lens.
-            float depth = distanceAt(inverseViewProjection, target, zeroToOne, origin, dir);
-            lensed = target;
-            lens = smoothstep(bentAt * 0.7, bentAt * 0.95, depth) * smoothstep(bentAt * 0.85, bentAt * 1.15, sceneDist);
-        }
-    }
-    float dim = 1.0;
-    for (int i = 0; i < count; i++) {
-        blast(holes[i], viewProjection, origin, dir, sceneDist, size.x / size.y, light, uv);
-        dim *= darkness(holes[i], origin, dir, sceneDist);
-    }
-
-    // The shock wave has moved uv by now; the lens moves it too.
-    vec2 shock = uv - texCoord;
-    vec3 behind = mix(texture(SceneSampler, clamp(texCoord + shock, 0.0, 1.0)).rgb,
-            texture(SceneSampler, clamp(lensed + shock, 0.0, 1.0)).rgb, lens) * through * dim;
-    vec3 shine = 1.0 - exp(-light * 1.15);
-    vec3 colour = behind + shine * (1.0 - behind);
-    float mask = max(shine.r, max(shine.g, shine.b));
-    colour = mix(colour, vec3(1.0, 0.94, 0.88), clamp(flash, 0.0, 0.92));
-    fragColor = vec4(colour, mask);
+    fragColor = vec4(1.0 - exp(-light * 1.15), through);
 }

@@ -77,6 +77,7 @@ public final class FlameRenderer {
         BURNS.values().forEach(burn -> burn.fed = false);
         for (Source source : SOURCES) {
             source.collect(minecraft, partial, jet -> {
+                if (jet.origin().distanceToSqr(camera.pos) > 80 * 80) return;
                 Burn burn = BURNS.computeIfAbsent(jet.id(), id -> new Burn());
                 burn.jet = jet;
                 burn.fed = true;

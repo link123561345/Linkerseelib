@@ -17,12 +17,42 @@
   "wide_b": {
    "width": 160,
    "height": 90
+  },
+  "trace": {
+   "width": 854,
+   "height": 480
   }
  },
  "passes": [
   {
    "vertex_shader": "minecraft:core/screenquad",
    "fragment_shader": "blackhole:post/hole",
+   "inputs": [
+    {
+     "sampler_name": "Depth",
+     "target": "minecraft:main",
+     "use_depth_buffer": true
+    },
+    {
+     "sampler_name": "Data",
+     "location": "blackhole:data",
+     "width": 112,
+     "height": 1,
+     "bilinear": false
+    },
+    {
+     "sampler_name": "Noise",
+     "location": "blackhole:noise",
+     "width": 256,
+     "height": 256,
+     "bilinear": true
+    }
+   ],
+   "output": "trace"
+  },
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "blackhole:post/hole_over",
    "inputs": [
     {
      "sampler_name": "Scene",
@@ -40,6 +70,11 @@
      "width": 112,
      "height": 1,
      "bilinear": false
+    },
+    {
+     "sampler_name": "Trace",
+     "target": "trace",
+     "bilinear": true
     }
    ],
    "output": "lit"
