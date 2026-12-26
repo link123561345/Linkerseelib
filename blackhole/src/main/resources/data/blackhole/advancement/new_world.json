@@ -3,7 +3,9 @@
   "icon": {
    "id": "blackhole:hole_artifact"
   },
-  "title": "New World",
+  "title": {
+   "translate": "advancement.blackhole.new_world.title"
+  },
   "description": {
    "translate": "advancement.blackhole.new_world.description"
   },

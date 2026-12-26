@@ -41,6 +41,7 @@ public final class BlackHoleClient implements ClientModInitializer {
         FinaleShot.register();
         SanitarRenderer.register();
         IncineratorClient.register();
+        HandLife.register();
         StoryClient.register();
         Linkerseelib.register((signals, mixer, dt) -> {
             float amount = pull.update(pressure, dt);

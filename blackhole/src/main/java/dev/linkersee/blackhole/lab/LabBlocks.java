@@ -1,5 +1,6 @@
 package dev.linkersee.blackhole.lab;
 
+import net.minecraft.core.particles.ParticleTypes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -77,10 +78,12 @@ public final class LabBlocks {
     public static final Block SCORCHED_WALL = block("scorched_wall", Block::new, solid());
     public static final Block SCORCHED_FLOOR = block("scorched_floor", Block::new, solid());
     public static final Block CASING = block("reactor_casing", Block::new, solid());
-    public static final Block ANOMALY = block("anomaly_stone", Block::new,
+    public static final Block ANOMALY = block("anomaly_stone", AmbientBlock.of(ParticleTypes.WITCH, 14, 0.5, 0),
             solid().sound(SoundType.STONE).lightLevel(s -> 4));
-    public static final Block CORE = block("reactor_core", Block::new, solid().sound(SoundType.GLASS).lightLevel(s -> 14));
-    public static final Block EMITTER = block("singularity_emitter", Block::new, solid().lightLevel(s -> 10));
+    public static final Block CORE = block("reactor_core",
+            AmbientBlock.of(ParticleTypes.ELECTRIC_SPARK, 3, 0.6, 0.02), solid().sound(SoundType.GLASS).lightLevel(s -> 14));
+    public static final Block EMITTER = block("singularity_emitter",
+            AmbientBlock.of(ParticleTypes.REVERSE_PORTAL, 2, 0.35, 0.05), solid().lightLevel(s -> 10));
     public static final Block GLASS = block("reinforced_glass", p -> new TransparentBlock(p) { },
             solid().strength(3, 12).sound(SoundType.GLASS).noOcclusion());
     public static final Block BLAST_DOOR = block("blast_door", p -> new DoorBlock(BlockSetType.COPPER, p) { },

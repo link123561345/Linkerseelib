@@ -149,6 +149,9 @@ final class BlackHole {
             if (age % 10 == 0) living.hurtServer(level, level.damageSources().magic(), 4);
             living.setDeltaMovement(living.getDeltaMovement().scale(0.5));
             dev.linkersee.lib.Velocity.changed(living);
+        } else if (entity instanceof ItemEntity) {
+            // Held by the horizon until it bursts: a dead player's things and the keys are never destroyed.
+            entity.setDeltaMovement(entity.getDeltaMovement().scale(0.5));
         } else if (loose(entity)) {
             entity.discard();
         } else {

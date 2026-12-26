@@ -128,7 +128,7 @@ public final class BlackHoleMod implements ModInitializer {
         // Spawned at the command position, lifted so the disk clears the ground.
         var centre = source.getPosition().add(0, radius * 2.5 + 1, 0);
         if (!spawn(source.getLevel(), centre, radius, seconds * 20, blocks)) {
-            source.sendFailure(Component.literal("Too many black holes"));
+            source.sendFailure(Component.translatable("blackhole.too_many"));
             return 0;
         }
         return 1;

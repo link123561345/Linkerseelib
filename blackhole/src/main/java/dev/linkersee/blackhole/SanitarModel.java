@@ -126,7 +126,8 @@ final class SanitarModel extends HumanoidModel<SanitarState> {
         head.zRot += Mth.sin(time * 0.02f) * 0.06f;
         if (Mth.sin(time * 0.043f) > 0.975f) head.zRot += Mth.sin(time * 2.6f) * 0.2f;
 
-        if (state.burner) burner(state, time, stride, swing);
+        if (state.scientist) scientist(state, time, still);
+        else if (state.burner) burner(state, time, stride, swing);
         else orderly(state, time, still);
 
         if (state.hasRedOverlay) {
@@ -143,6 +144,15 @@ final class SanitarModel extends HumanoidModel<SanitarState> {
             float aim = head.xRot;
             body.xRot = state.spraying ? 0.04f : 0.14f;
             body.yRot = -0.22f;
+            if (state.spraying) {
+                // Sweeping the fire from side to side, shoulders pumping against the kick, eye down the barrel.
+                float sweep = Mth.sin(time * 0.17f) * 0.14f;
+                body.yRot += sweep;
+                head.yRot -= sweep * 0.5f;
+                head.zRot -= 0.14f;
+                head.xRot += 0.08f;
+                body.zRot += Mth.sin(time * 1.3f) * 0.018f;
+            }
             rightArm.xRot = -0.55f + aim + shake;
             rightArm.yRot = 0.1f;
             rightForearm.xRot = -0.95f;
@@ -165,11 +175,58 @@ final class SanitarModel extends HumanoidModel<SanitarState> {
         }
     }
 
+    /**
+     * The head scientist no longer quite stands on the floor. Calm, he keeps his hands behind his back and tilts
+     * his head; roused, he rises, spreads his arms and his head snaps from side to side.
+     */
+    private void scientist(SanitarState state, float time, float still) {
+        float hover = Mth.sin(time * 0.07f);
+        float rise = state.aggressive ? 3.2f : 1.2f;
+        root().y -= rise + hover * 0.9f;
+        // Feet hang rather than walk.
+        rightLeg.xRot = rightLeg.xRot * 0.2f + 0.06f + Mth.sin(time * 0.05f) * 0.05f;
+        leftLeg.xRot = leftLeg.xRot * 0.2f - 0.04f - Mth.sin(time * 0.05f) * 0.05f;
+        rightShin.xRot = 0.25f + hover * 0.08f;
+        leftShin.xRot = 0.4f - hover * 0.08f;
+        if (state.aggressive) {
+            float strike = Mth.sin(Mth.sqrt(Math.max(0, state.swingAnimation)) * Mth.PI);
+            float tremor = Mth.sin(time * 1.9f) * 0.05f;
+            body.xRot = 0.1f + strike * 0.3f;
+            head.xRot += 0.1f;
+            head.zRot += Math.signum(Mth.sin(time * 0.23f)) * 0.16f + tremor;
+            rightArm.xRot = -0.45f - strike * 1.5f + hover * 0.12f;
+            leftArm.xRot = -0.45f - strike * 1.5f - hover * 0.12f;
+            rightArm.zRot = 1.05f - strike * 0.8f + tremor;
+            leftArm.zRot = -1.05f + strike * 0.8f - tremor;
+            rightForearm.xRot = -0.7f + Mth.sin(time * 0.4f) * 0.25f + strike * 0.5f;
+            leftForearm.xRot = -0.7f + Mth.cos(time * 0.4f) * 0.25f + strike * 0.5f;
+        } else {
+            rightArm.xRot = 0.42f;
+            leftArm.xRot = 0.42f;
+            rightArm.zRot = -0.12f;
+            leftArm.zRot = 0.12f;
+            rightForearm.xRot = -0.55f;
+            leftForearm.xRot = -0.55f;
+            rightForearm.zRot = -0.5f;
+            leftForearm.zRot = 0.5f;
+            float tilt = gesture(time, 190, 60, 90) * still;
+            head.zRot += tilt * 0.45f;
+            float look = gesture(time, 330, 200, 90) * still;
+            head.xRot -= look * 0.55f;
+        }
+    }
+
     private void orderly(SanitarState state, float time, float still) {
         if (state.aggressive) {
             // A boxer's guard; blows come one hand after the other.
             float strike = Mth.sin(Mth.sqrt(Math.max(0, state.swingAnimation)) * Mth.PI);
             boolean other = ((int) (time / 20)) % 2 == 0;
+            // The fist is drawn back before it goes out, and the whole body follows it.
+            float wind = Mth.sin(Mth.clamp(state.swingAnimation * 3.5f, 0, 1) * Mth.PI);
+            head.xRot += strike * 0.14f - wind * 0.1f;
+            rightLeg.xRot -= strike * 0.3f;
+            leftLeg.xRot += strike * 0.22f;
+            rightShin.xRot += strike * 0.2f;
             float bounce = Mth.sin(time * 0.35f) * 0.06f;
             body.xRot = 0.16f + strike * 0.14f;
             body.yRot = (other ? -1 : 1) * strike * 0.45f;
@@ -177,6 +234,7 @@ final class SanitarModel extends HumanoidModel<SanitarState> {
             float leftBlow = other ? strike : 0;
             rightArm.xRot = -0.75f - rightBlow * 0.95f + bounce;
             leftArm.xRot = -0.75f - leftBlow * 0.95f - bounce;
+            (other ? leftArm : rightArm).xRot += wind * 0.55f;
             rightArm.yRot = -0.3f;
             leftArm.yRot = 0.3f;
             rightForearm.xRot = -1.5f + rightBlow * 1.45f;

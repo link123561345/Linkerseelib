@@ -222,5 +222,7 @@
   "block.blackhole.potted_black_dahlia": "Potted Black Dahlia",
   "block.blackhole.potted_peach_tulip": "Potted Peach Tulip",
   "block.blackhole.potted_silver_edelweiss": "Potted Silver Edelweiss",
-  "block.blackhole.potted_sunburst_zinnia": "Potted Sunburst Zinnia"
+  "block.blackhole.potted_sunburst_zinnia": "Potted Sunburst Zinnia",
+  "blackhole.too_many": "Too many black holes",
+  "advancement.blackhole.new_world.title": "New World"
 }

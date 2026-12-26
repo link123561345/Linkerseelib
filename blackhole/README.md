@@ -38,7 +38,7 @@ Creative mode has two tabs: **Laboratory: Blocks** and **Laboratory: Items**. Th
 - Hooks into the game are optional: if another mod has rewritten a method, that one effect is missing and the game still starts.
 - Hooks wrap or adjust results instead of replacing them, so zoom, shader and animation mods keep their part.
 - A world effect that throws is switched off and logged.
-- Holes move only living things, loose items and pushable vehicles. Armour stands, holograms, item frames, markers and invulnerable entities stay. Packs can exempt more with the entity type tag `blackhole:immune`. Only items, experience, falling blocks, TNT and projectiles are destroyed.
+- Holes move only living things, loose items and pushable vehicles. Armour stands, holograms, item frames, markers and invulnerable entities stay. Packs can exempt more with the entity type tag `blackhole:immune`. Only experience, falling blocks, TNT and projectiles are destroyed; dropped items are held until the hole bursts.
 
 No mod can promise to be compatible with every other one. Tested together with Sodium, Iris (no shader pack), Lithium, FerriteCore, EntityCulling, ImmediatelyFast, ModernFix, Zoomify, Not Enough Animations, First-person Model, 3D Skin Layers, AppleSkin and Mod Menu.
 

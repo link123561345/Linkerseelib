@@ -222,5 +222,7 @@
   "block.blackhole.potted_black_dahlia": "Горшок: Чёрный георгин",
   "block.blackhole.potted_peach_tulip": "Горшок: Персиковый тюльпан",
   "block.blackhole.potted_silver_edelweiss": "Горшок: Серебряный эдельвейс",
-  "block.blackhole.potted_sunburst_zinnia": "Горшок: Солнечная циния"
+  "block.blackhole.potted_sunburst_zinnia": "Горшок: Солнечная циния",
+  "blackhole.too_many": "Слишком много чёрных дыр",
+  "advancement.blackhole.new_world.title": "Новый мир"
 }

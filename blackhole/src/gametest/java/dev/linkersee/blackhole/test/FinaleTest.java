@@ -49,7 +49,7 @@ public class FinaleTest implements FabricClientGameTest {
             context.waitFor(client -> !Cinematic.playing());
             context.waitTicks(60);
 
-            // Things other mods build from stay where they are; loose items do not.
+            // Things other mods build from stay where they are; items are held, never destroyed.
             server.runCommand("summon minecraft:text_display 2 -58 20");
             server.runCommand("summon minecraft:armor_stand 2 -58 21 {NoGravity:1b}");
             server.runCommand("summon minecraft:item 1 -58 20 {Item:{id:\"minecraft:dirt\"},NoGravity:1b}");
@@ -61,7 +61,7 @@ public class FinaleTest implements FabricClientGameTest {
                 int displays = level.getEntitiesOfClass(Display.class, box).size();
                 int stands = level.getEntitiesOfClass(ArmorStand.class, box).size();
                 int items = level.getEntitiesOfClass(ItemEntity.class, box).size();
-                if (displays != 1 || stands != 1 || items != 0) {
+                if (displays != 1 || stands != 1 || items != 1) {
                     throw new AssertionError("displays " + displays + ", stands " + stands + ", items " + items);
                 }
             });
