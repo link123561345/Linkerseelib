@@ -31,8 +31,17 @@ Creative mode has two tabs: **Laboratory: Blocks** and **Laboratory: Items**. Th
 - **Sanitar** (yellow suit) strikes with both fists for one heart. **Sanitar Incinerator** raises its flame gun, then sprays; the aim turns slowly, so step aside. They appear only in the laboratory and never spawn naturally.
 - **Incinerator**: dropped by about three in ten burners, with whatever fuel was left. Hold use to spray; a full tank lasts 25 seconds. Use it empty, or sneak and use, to load a gas canister. A gauge in the top right shows the tank and your spare canisters.
 - **Gas Canister**: two iron ingots, coal and gunpowder, or a drop from staff (about one in three). Staff never use up fuel; each burner starts with 5 to 78%.
-- **Ending**: when the last data hall falls, the camera climbs out to the surface and a huge black hole takes the top layer of ground within 18 blocks of the hatch. This is permanent and covers soil, grass, sand, gravel, snow and leaves, including any you placed yourself. Preview: `/blackhole finale` (operators only; it really removes the ground).
+- **Ending**: when the last data hall falls, the camera climbs out to the surface and a huge black hole takes the top layer of ground within 18 blocks of the hatch. This is permanent and covers soil, grass, sand, gravel, snow and leaves, including any you placed yourself. It plays for players within 500 blocks of the last server to fall. Those more than 96 blocks from the hatch see the camera rise over their own head and the hole open in the laboratory's direction. Preview: `/blackhole finale` (operators only; it really removes the ground).
+
+## Living with other mods (7.2)
+
+- Hooks into the game are optional: if another mod has rewritten a method, that one effect is missing and the game still starts.
+- Hooks wrap or adjust results instead of replacing them, so zoom, shader and animation mods keep their part.
+- A world effect that throws is switched off and logged.
+- Holes move only living things, loose items and pushable vehicles. Armour stands, holograms, item frames, markers and invulnerable entities stay. Packs can exempt more with the entity type tag `blackhole:immune`. Only items, experience, falling blocks, TNT and projectiles are destroyed.
+
+No mod can promise to be compatible with every other one. Tested together with Sodium, Iris (no shader pack), Lithium, FerriteCore, EntityCulling, ImmediatelyFast, ModernFix, Zoomify, Not Enough Animations, First-person Model, 3D Skin Layers, AppleSkin and Mod Menu.
 
 ## Flowers
 
-Twenty small flowers (namespace `moreflowers`), listed in the Natural Blocks tab after lily of the valley. They generate in new chunks by biome (plains and meadows, forests, taiga, swamp and jungle, savanna and cherry grove, snowy and mountain; flower forests have all of them), spread from bone meal, go into flower pots, make dye and suspicious stew, compost, burn and feed bees.
+Twenty small flowers (`blackhole:*`; worlds with the older `moreflowers:*` ids are carried over unless a mod called `moreflowers` is installed), listed in the Natural Blocks tab after lily of the valley. They generate in new chunks by biome (plains and meadows, forests, taiga, swamp and jungle, savanna and cherry grove, snowy and mountain; flower forests have all of them), spread from bone meal, go into flower pots, make dye and suspicious stew, compost, burn and feed bees.

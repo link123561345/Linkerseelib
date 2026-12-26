@@ -15,7 +15,7 @@ Effects run once per tick and are off in creative and spectator. When several ef
 
 ## Cutscenes
 
-In game, with no code: fly to a place, `/cine point`, fly to the next, `/cine point 4` (seconds to get there), then `/cine play`. `/cine fov 45` sets the lens for the next points; `undo`, `clear`, `list`, `stop`, `save <name>`, `load <name>` do what they say. Escape ends a shot. The camera can only show chunks your game has loaded, so keep the points within render distance of where you stand when you play it.
+In game, with no code: fly to a place, `/cine point`, fly to the next, `/cine point 4` (seconds to get there), then `/cine play`. (`/linkerseecine` is the same command, for when another mod owns `/cine`.) `/cine fov 45` sets the lens for the next points; `undo`, `clear`, `list`, `stop`, `save <name>`, `load <name>` do what they say. Escape ends a shot. The camera can only show chunks your game has loaded, so keep the points within render distance of where you stand when you play it.
 
 From code: `Cinematic.play(ticks, t -> new Cinematic.Frame(position, yaw, pitch, fov, black, shake))`; `Spline` gives smooth paths. During a shot the interface, hands, name tags and pop-ups are hidden, and the picture gets wide-screen bars and a film grade.
 
