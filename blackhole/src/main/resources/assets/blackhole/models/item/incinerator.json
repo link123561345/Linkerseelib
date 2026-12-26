@@ -4,10 +4,10 @@
   "b": "blackhole:item/incinerator_body",
   "t": "blackhole:item/incinerator_tank",
   "f": "blackhole:item/incinerator_flame",
-  "h": "blackhole:block/hazard",
-  "m": "blackhole:block/metal_dark",
-  "g": "blackhole:block/barrel_top",
-  "s": "blackhole:block/tank_cap"
+  "h": "blackhole:item/incinerator_band",
+  "m": "blackhole:item/incinerator_pipe",
+  "g": "blackhole:item/incinerator_lamp",
+  "s": "blackhole:item/incinerator_steel"
  },
  "elements": [
   {
