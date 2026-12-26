@@ -1,0 +1,16 @@
+ImmediatelyFast-Fabric-1.17.2%2B26.3.jar
+appleskin-fabric-mc26.3-3.0.10.jar
+entityculling-fabric-1.12.3-mc26.3.jar
+fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar
+ferritecore-9.0.0-fabric.jar
+firstperson-fabric-2.8.0-mc26.3.jar
+iris-fabric-1.12.3%2Bmc26.3.jar
+lithium-fabric-0.26.6%2Bmc26.3.jar
+modernfix-5.27.21-build.2.jar
+modmenu-21.0.3.jar
+notenoughanimations-fabric-1.12.8-mc26.3.jar
+skinlayers3d-fabric-1.12.0-mc26.3.jar
+sodium-fabric-0.9.4%2Bmc26.3.jar
+undertow-0.5.0.jar
+yet_another_config_lib_v3-3.9.12%2B26.3-fabric.jar
+zoomify-2.17.2%2Bmc26.3-universal.jar

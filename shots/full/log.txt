@@ -1,0 +1,43 @@
+[09:00:03] [main/WARN] (FabricLoader/Mixin) Error loading class: traben/entity_model_features/models/parts/EMFModelPart (java.lang.ClassNotFoundException: traben/entity_model_features/models/parts/EMFModelPart)
+[09:00:04] [main/WARN] (FabricLoader/Mixin) Error loading class: mezz/jei/fabric/platform/RenderHelper (java.lang.ClassNotFoundException: mezz/jei/fabric/platform/RenderHelper)
+java.lang.RuntimeException: cloth-config not loaded
+libEGL warning: DRI3 error: Could not get DRI3 device
+[09:00:14] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[09:00:14] [Render thread/WARN] (ModernFix) Failed to initialize Linux Narrator. Make sure you have libflite installed!
+[09:00:17] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[09:02:53] [Test thread/INFO] (Minecraft) [STDOUT]: LabTest: natural lab 72 56, terminal y 33, surface 66
+[09:03:41] [Server thread/INFO] (Minecraft) [STDOUT]: LabTest: style BURNT, rooms 70, data halls 3, staff loaded 52, armed 23
+[09:05:44] [Server thread/INFO] (Minecraft) System chat: Unable to apply this effect (target is either immune to effects, or has something stronger)
+[09:05:50] [Server thread/INFO] (Minecraft) System chat: Unable to apply this effect (target is either immune to effects, or has something stronger)
+[09:05:56] [Server thread/INFO] (Minecraft) System chat: Unable to apply this effect (target is either immune to effects, or has something stronger)
+exit 0
+[09:07:43] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to time marker minecraft:noon
+[09:07:43] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 32.500000, 150.000000, 32.500000
+[09:07:43] [Server thread/INFO] (Minecraft) Changing view distance to 16, from 5
+[09:07:43] [Render thread/WARN] (ModernFix) Time from main menu to in-game was 6.927515 seconds
+[09:07:43] [Render thread/WARN] (ModernFix) Total time to load game and open world was 29.927515 seconds
+[09:07:43] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[09:07:43] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[09:07:43] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[09:08:04] [Server thread/INFO] (Minecraft) [STDOUT]: FlowerTest: 58 of ours, 526 vanilla, in 544 chunks at 32 biome minecraft:plains, one at BlockPos{x=-137, y=71, z=-40}
+[09:08:04] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -136.500000, 73.000000, -43.500000
+[09:08:04] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2003ms or 40 ticks behind
+[09:08:07] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[09:08:07] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[09:08:07] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[09:08:07] [Server thread/INFO] (Minecraft) Stopping server
+[09:08:07] [Server thread/INFO] (Minecraft) Saving players
+[09:08:07] [Server thread/INFO] (Minecraft) Saving worlds
+[09:08:08] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[09:08:08] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[09:08:08] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[09:08:08] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[09:08:08] [Render thread/INFO] (Minecraft) Stopping!
+[09:08:08] [Render thread/INFO] (Iris) Destroying pipeline minecraft:overworld
+
+[Incubating] Problems report is available at: file:///home/runner/work/Linkerseelib/Linkerseelib/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 8m 42s
+14 actionable tasks: 12 executed, 2 up-to-date
+Configuration cache entry stored.
+exit 0
