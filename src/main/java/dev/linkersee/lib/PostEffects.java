@@ -19,14 +19,19 @@ public final class PostEffects {
     private static List<Identifier> source;
     private static List<Identifier> combined;
     private static long key;
+    private static List<Identifier> ungraded;
+    private static List<Identifier> graded;
 
     private static final Identifier FILM = Identifier.fromNamespaceAndPath("linkerseelib", "film");
 
     public static List<Identifier> append(List<Identifier> vanilla) {
         List<Identifier> effects = channels(vanilla);
         if (!Cinematic.playing()) return effects;
-        var graded = new ArrayList<>(effects);
-        graded.add(FILM);
+        if (graded == null || !effects.equals(ungraded)) {
+            ungraded = List.copyOf(effects);
+            graded = new ArrayList<>(effects);
+            graded.add(FILM);
+        }
         return graded;
     }
 

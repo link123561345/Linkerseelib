@@ -1,7 +1,15 @@
 package dev.linkersee.blackhole;
 
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.tags.TagKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
 import dev.linkersee.blackhole.lab.Sanitar;
-import dev.linkersee.blackhole.mixin.EntityAccess;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
@@ -19,6 +27,9 @@ import net.minecraft.world.phys.Vec3;
 /** The physical half of a hole. Everything you see and hear is made by the client. */
 final class BlackHole {
     static final int COLLAPSE_TICKS = 60;
+    /** Entity types that packs and other mods want holes to leave alone. */
+    private static final TagKey<EntityType<?>> IMMUNE =
+            TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("blackhole", "immune"));
     private static final double MAX_SPEED = 0.9;
     /** Roughly the plane of the accretion disk as it is drawn. */
     private static final Vec3 DISK_NORMAL = new Vec3(0.14, 1, 0.09).normalize();
@@ -32,6 +43,8 @@ final class BlackHole {
     private int age;
     /** A hole that is only there to be looked at. */
     boolean harmless;
+    /** How far across the ground it is told to clients. */
+    private double seenFrom = Double.MAX_VALUE;
 
     BlackHole(int id, ServerLevel level, Vec3 centre, float radius, int lifetime, boolean grief) {
         this.id = id;
@@ -41,6 +54,20 @@ final class BlackHole {
         this.lifetime = lifetime;
         this.grief = grief;
         sync(lifetime);
+    }
+
+    void seenOnlyWithin(double range) {
+        seenFrom = range;
+        // Takes it back from the far clients that heard of it as it formed.
+        for (ServerPlayer player : PlayerLookup.level(level)) {
+            if (far(player) && ServerPlayNetworking.canSend(player, HoleSync.TYPE)) {
+                ServerPlayNetworking.send(player, new HoleSync(id, 0, 0, 0, 0, 0, 0));
+            }
+        }
+    }
+
+    private boolean far(ServerPlayer player) {
+        return Math.hypot(player.getX() - centre.x, player.getZ() - centre.z) > seenFrom;
     }
 
     /** Returns false once the hole has burst. */
@@ -71,7 +98,7 @@ final class BlackHole {
     private void sync(int life) {
         var payload = new HoleSync(id, centre.x, centre.y, centre.z, radius, age, life);
         for (ServerPlayer player : PlayerLookup.level(level)) {
-            if (ServerPlayNetworking.canSend(player, HoleSync.TYPE)) ServerPlayNetworking.send(player, payload);
+            if (!far(player) && ServerPlayNetworking.canSend(player, HoleSync.TYPE)) ServerPlayNetworking.send(player, payload);
         }
     }
 
@@ -79,7 +106,7 @@ final class BlackHole {
         double range = radius * 8;
         for (Entity entity : level.getEntities((Entity) null, AABB.ofSize(centre, range * 2, range * 2, range * 2))) {
             // The suits are weighted: the staff worked next to these for years.
-            if (entity.isSpectator() || entity instanceof Sanitar) continue;
+            if (entity instanceof Sanitar || !movable(entity)) continue;
             if (entity instanceof Player player && player.getAbilities().instabuild) continue;
             Vec3 to = centre.subtract(entity.getBoundingBox().getCenter());
             double distance = to.length();
@@ -99,17 +126,34 @@ final class BlackHole {
             }
             if (motion.length() > MAX_SPEED) motion = motion.normalize().scale(MAX_SPEED);
             entity.setDeltaMovement(motion);
-            ((EntityAccess) entity).blackhole$markHurt();
+            dev.linkersee.lib.Velocity.changed(entity);
         }
+    }
+
+    /**
+     * What a hole may take. Holograms, markers, item frames, armour stands and anything marked invulnerable are
+     * often the working parts of other mods, so they are left where they are.
+     */
+    private static boolean movable(Entity entity) {
+        if (entity.isSpectator() || entity.isInvulnerable() || entity instanceof ArmorStand || entity.is(IMMUNE)) return false;
+        return loose(entity) || entity instanceof LivingEntity || entity.isPushable();
+    }
+
+    private static boolean loose(Entity entity) {
+        return entity instanceof ItemEntity || entity instanceof ExperienceOrb || entity instanceof FallingBlockEntity
+                || entity instanceof PrimedTnt || entity instanceof Projectile;
     }
 
     private void swallow(Entity entity) {
         if (entity instanceof LivingEntity living) {
             if (age % 10 == 0) living.hurtServer(level, level.damageSources().magic(), 4);
             living.setDeltaMovement(living.getDeltaMovement().scale(0.5));
-            ((EntityAccess) living).blackhole$markHurt();
-        } else {
+            dev.linkersee.lib.Velocity.changed(living);
+        } else if (loose(entity)) {
             entity.discard();
+        } else {
+            // Boats and carts may carry someone's things: held, never destroyed.
+            entity.setDeltaMovement(entity.getDeltaMovement().scale(0.5));
         }
     }
 

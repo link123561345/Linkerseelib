@@ -21,6 +21,10 @@ public final class Finale {
     static final int LENGTH = 300;
     static final int HOLE_AT = 30;
     static final double HOLE_HEIGHT = 42;
+    /** Who sees the ending: everyone this close to the last server to fall. */
+    static final double RANGE = 500;
+    /** Further than this from the hatch the land there is not on the viewer's screen. */
+    static final double NEAR = 96;
 
     private static final int HOLE_LIFE = 200;
     private static final int PULL_AT = 75;
@@ -38,18 +42,21 @@ public final class Finale {
         this.ground = ground;
     }
 
-    public static void start(ServerLevel level, BlockPos above) {
+    public static void start(ServerLevel level, BlockPos above, BlockPos lastServer) {
+        // The last server may be far from the hatch: its ground has to be there to be measured.
+        level.getChunk((above.getX() + 4) >> 4, (above.getZ() + 4) >> 4);
         // Read a few blocks aside, clear of the hatch itself.
         int height = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, above.getX() + 4, above.getZ() + 4);
         var ground = new BlockPos(above.getX(), height, above.getZ());
         RUNNING.add(new Finale(level, ground));
-        var payload = new FinaleSync(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5);
         for (ServerPlayer player : PlayerLookup.level(level)) {
-            if (player.blockPosition().distSqr(above.atY(player.getBlockY())) > 200 * 200) continue;
+            if (player.position().distanceTo(Vec3.atCenterOf(lastServer)) > RANGE) continue;
+            boolean distant = Math.hypot(player.getX() - ground.getX() - 0.5, player.getZ() - ground.getZ() - 0.5) > NEAR;
             // The player cannot steer while watching, so nothing may hurt them.
             player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, LENGTH + 40, 4, false, false));
             player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, LENGTH + 40, 0, false, false));
-            if (ServerPlayNetworking.canSend(player, FinaleSync.TYPE)) ServerPlayNetworking.send(player, payload);
+            if (ServerPlayNetworking.canSend(player, FinaleSync.TYPE)) ServerPlayNetworking.send(player,
+                    new FinaleSync(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, distant));
         }
     }
 

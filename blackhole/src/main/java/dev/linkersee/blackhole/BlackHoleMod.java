@@ -50,7 +50,8 @@ public final class BlackHoleMod implements ModInitializer {
                                                                 BoolArgumentType.getBool(c, "blocks")))))))
                         .then(labCommand())
                         .then(Commands.literal("finale").executes(c -> {
-                            Finale.start(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()));
+                            var at = BlockPos.containing(c.getSource().getPosition());
+                            Finale.start(c.getSource().getLevel(), at, at);
                             return 1;
                         }))
                         .then(Commands.literal("clear").executes(c -> {
@@ -97,6 +98,8 @@ public final class BlackHoleMod implements ModInitializer {
     public static void spawnSky(ServerLevel level, Vec3 centre, float radius, int ticks) {
         var hole = new BlackHole(++nextId, level, centre, radius, ticks, false);
         hole.harmless = true;
+        // Those further off are shown one of their own, towards this place.
+        hole.seenOnlyWithin(Finale.NEAR);
         active.add(hole);
     }
 

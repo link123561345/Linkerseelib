@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "group": "green_dye",
+ "ingredients": [
+  "blackhole:emerald_bell"
+ ],
+ "result": {
+  "id": "minecraft:green_dye"
+ }
+}

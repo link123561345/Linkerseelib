@@ -20,9 +20,6 @@ import org.joml.Vector3f;
  * so everything that does is written, bit for bit, into a one-pixel-high texture the shader reads.
  */
 public final class HoleRenderer {
-    /** Filled by the mixin with the projection used for this frame. */
-    public static final Matrix4f PROJECTION = new Matrix4f();
-
     private static final Identifier CHAIN = Identifier.fromNamespaceAndPath("blackhole", "hole");
     private static final Identifier DATA = Identifier.fromNamespaceAndPath("blackhole", "textures/effect/data.png");
     private static final int WIDTH = 112;
@@ -45,18 +42,27 @@ public final class HoleRenderer {
         minecraft.getTextureManager().register(DATA, data);
     }
 
-    public static void render(GameRenderer renderer, GraphicsResourceAllocator pool) {
-        if (BlackHoleClient.holes().isEmpty()) return;
+    static void render(GameRenderer renderer, GraphicsResourceAllocator pool, Matrix4f projection) {
+        if (data == null || BlackHoleClient.holes().isEmpty()) return;
         var minecraft = Minecraft.getInstance();
         var state = renderer.gameRenderState().levelRenderState;
         var camera = state.cameraRenderState;
         float partial = state.worldPartialTicks;
 
-        var viewProjection = new Matrix4f(PROJECTION).mul(camera.viewRotationMatrix);
+        var viewProjection = new Matrix4f(projection).mul(camera.viewRotationMatrix);
         new Matrix4f(viewProjection).invert().get(VALUES, 0);
         viewProjection.get(VALUES, 16);
 
-        var holes = new ArrayList<>(BlackHoleClient.holes());
+        // A hole wholly behind the camera cannot be seen: the pass is skipped when there is no other.
+        var forward = camera.viewRotationMatrix.invert(new Matrix4f()).transformDirection(new Vector3f(0, 0, -1));
+        var holes = new ArrayList<HoleView>();
+        for (HoleView hole : BlackHoleClient.holes()) {
+            Vec3 to = hole.pos.subtract(camera.pos);
+            double ahead = to.x * forward.x + to.y * forward.y + to.z * forward.z;
+            // The burst lights the whole screen wherever it is looked at from.
+            if (ahead > -hole.radius * 10 || hole.burst()) holes.add(hole);
+        }
+        if (holes.isEmpty()) return;
         // Far to near, so that the nearer one is laid over the farther.
         holes.sort(Comparator.comparingDouble((HoleView h) -> -h.pos.distanceToSqr(camera.pos)));
         int count = Math.min(holes.size(), MAX_HOLES);

@@ -28,6 +28,9 @@ final class IncineratorClient {
     private static float firing;
     private static float previousFiring;
     private static boolean held;
+    private static int spare;
+    /** Who is spraying, found once a tick so that no frame has to walk every entity. */
+    private static final java.util.List<LivingEntity> SPRAYING = new java.util.ArrayList<>();
 
     private IncineratorClient() {
     }
@@ -73,6 +76,20 @@ final class IncineratorClient {
                 (graphics, delta) -> gauge(graphics));
     }
 
+    private static boolean spraying(LivingEntity user) {
+        return user.isUsingItem() && user.getUseItem().getItem() == LabMobs.INCINERATOR;
+    }
+
+    private static int spare(net.minecraft.world.entity.player.Player player) {
+        int count = 0;
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack item = inventory.getItem(i);
+            if (item.getItem() == LabMobs.CANISTER) count += item.getCount();
+        }
+        return count;
+    }
+
     /** 0 outside {@code from..to}, rising smoothly to 1 in the middle. */
     private static float window(float at, float from, float to) {
         if (at <= from || at >= to) return 0;
@@ -83,12 +100,21 @@ final class IncineratorClient {
 
     private static void tick(Minecraft minecraft) {
         var player = minecraft.player;
-        if (player == null || minecraft.isPaused()) return;
+        if (player == null) {
+            SPRAYING.clear();
+            return;
+        }
+        if (minecraft.isPaused()) return;
         ticks++;
+        SPRAYING.clear();
+        for (var entity : minecraft.level.entitiesForRendering()) {
+            if (entity instanceof LivingEntity user && spraying(user)) SPRAYING.add(user);
+        }
         ItemStack stack = player.getMainHandItem();
         boolean holding = stack.getItem() == LabMobs.INCINERATOR;
         if (holding && !held) {
             drawnAt = ticks;
+            spare = spare(player);
             lastFuel = -1;
         }
         held = holding;
@@ -97,14 +123,14 @@ final class IncineratorClient {
         if (lastFuel >= 0 && fuel > lastFuel) reloadedAt = ticks;
         lastFuel = fuel;
         previousFiring = firing;
-        boolean spraying = holding && player.isUsingItem() && player.getUseItem().getItem() == LabMobs.INCINERATOR;
+        boolean spraying = holding && spraying(player);
+        if (holding && ticks % 5 == 0) spare = spare(player);
         firing = Math.clamp(firing + (spraying ? 0.34f : -0.2f), 0, 1);
     }
 
     private static void jets(Minecraft minecraft, float partial, java.util.function.Consumer<FlameRenderer.Jet> out) {
-        for (var entity : minecraft.level.entitiesForRendering()) {
-            if (!(entity instanceof LivingEntity user) || !user.isUsingItem()
-                    || user.getUseItem().getItem() != LabMobs.INCINERATOR || user.isUnderWater()) continue;
+        for (LivingEntity user : SPRAYING) {
+            if (user.level() != minecraft.level || user.isRemoved() || !spraying(user) || user.isUnderWater()) continue;
             Vec3 eye = user.getEyePosition(partial);
             Vec3 way = user.getViewVector(partial);
             Vec3 right = way.cross(new Vec3(0, 1, 0)).normalize();
@@ -148,12 +174,6 @@ final class IncineratorClient {
 
         String text = fuel + "%";
         graphics.text(minecraft.font, text, x + 9 - minecraft.font.width(text) / 2, y + 39, fuel == 0 ? 0xFFFF5040 : 0xFFFFFFFF);
-        int spare = 0;
-        var inventory = player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack item = inventory.getItem(i);
-            if (item.getItem() == LabMobs.CANISTER) spare += item.getCount();
-        }
         String count = "x" + spare;
         graphics.text(minecraft.font, count, x - 4 - minecraft.font.width(count), y + 17, 0xFFC8CCD0);
     }

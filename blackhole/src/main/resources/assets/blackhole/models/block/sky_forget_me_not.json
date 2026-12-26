@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "blackhole:block/sky_forget_me_not"
+  }
+}

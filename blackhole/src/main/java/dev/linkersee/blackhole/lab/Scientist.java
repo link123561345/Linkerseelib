@@ -1,5 +1,6 @@
 package dev.linkersee.blackhole.lab;
 
+import dev.linkersee.lib.BlockFinder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -53,12 +54,10 @@ final class Scientist {
     }
 
     private void darken(ServerLevel level) {
-        for (BlockPos pos : BlockPos.betweenClosed(self.blockPosition().offset(-12, -1, -12),
-                self.blockPosition().offset(12, 6, 12))) {
-            if (level.getBlockState(pos).is(LabBlocks.LAMP)) {
-                level.setBlock(pos, LabBlocks.BROKEN_LAMP.defaultBlockState(), 2);
-                dark.add(pos.immutable());
-            }
+        for (BlockPos pos : BlockFinder.find(level, self.blockPosition().offset(-12, -1, -12),
+                self.blockPosition().offset(12, 6, 12), state -> state.is(LabBlocks.LAMP))) {
+            level.setBlock(pos, LabBlocks.BROKEN_LAMP.defaultBlockState(), 2);
+            dark.add(pos);
         }
         relight = DARK_TICKS;
         for (ServerPlayer player : level.players()) {
@@ -94,7 +93,7 @@ final class Scientist {
         } else {
             Vec3 pull = self.position().subtract(target.position()).normalize().scale(0.9).add(0, 0.35, 0);
             target.setDeltaMovement(pull);
-            ((dev.linkersee.blackhole.mixin.EntityAccess) target).blackhole$markHurt();
+            dev.linkersee.lib.Velocity.changed(target);
         }
         if (target instanceof ServerPlayer player) {
             player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 100, 0, false, false, true));

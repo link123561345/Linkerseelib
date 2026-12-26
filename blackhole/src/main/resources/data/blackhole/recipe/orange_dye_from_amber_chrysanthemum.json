@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "group": "orange_dye",
+ "ingredients": [
+  "blackhole:amber_chrysanthemum"
+ ],
+ "result": {
+  "id": "minecraft:orange_dye"
+ }
+}

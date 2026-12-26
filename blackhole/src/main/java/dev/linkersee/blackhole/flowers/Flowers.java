@@ -33,7 +33,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntPr
 
 /**
  * Twenty small flowers that behave like the vanilla ones: they grow in the world and from bone meal, go into pots,
- * stew, dye and compost, and bees visit them. They keep their own namespace.
+ * stew, dye and compost, and bees visit them. Worlds made before 7.2 knew them as {@code moreflowers:*}.
  */
 public final class Flowers {
     private static final List<Item> ITEMS = new ArrayList<>();
@@ -62,6 +62,16 @@ public final class Flowers {
         flower("peach_tulip", MobEffects.ABSORPTION);
         flower("silver_edelweiss", MobEffects.HEALTH_BOOST);
         flower("sunburst_zinnia", MobEffects.GLOWING);
+
+        // Old worlds are carried over, unless a mod that really is called moreflowers owns those names.
+        if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("moreflowers")) {
+            for (Item item : ITEMS) {
+                String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+                BuiltInRegistries.ITEM.addAlias(old(name), id(name));
+                BuiltInRegistries.BLOCK.addAlias(old(name), id(name));
+                BuiltInRegistries.BLOCK.addAlias(old("potted_" + name), id("potted_" + name));
+            }
+        }
 
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(
                 output -> output.insertAfter(Items.LILY_OF_THE_VALLEY, ITEMS.toArray(Item[]::new)));
@@ -106,6 +116,10 @@ public final class Flowers {
     }
 
     private static Identifier id(String name) {
+        return Identifier.fromNamespaceAndPath("blackhole", name);
+    }
+
+    private static Identifier old(String name) {
         return Identifier.fromNamespaceAndPath("moreflowers", name);
     }
 }

@@ -1,5 +1,7 @@
 package dev.linkersee.lib.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.linkersee.lib.Cinematic;
 import dev.linkersee.lib.HeldAnimations;
@@ -21,18 +23,22 @@ abstract class HandsMixin {
         if (Cinematic.playing()) ci.cancel();
     }
 
-    @Inject(method = "submitArmWithItem", at = @At("HEAD"))
+    // Wrapping the whole method keeps push and pop paired even when another mod cancels or replaces the hand.
+    @WrapMethod(method = "submitArmWithItem")
     private void linkerseelib$move(PlayerRenderState player, FirstPersonHandsAndItemsRenderState state, float partial,
             float pitch, InteractionHand hand, float attack, ItemStack item, float lowered, PoseStack pose,
-            SubmitNodeCollector collector, int light, CallbackInfo ci) {
+            SubmitNodeCollector collector, int light, Operation<Void> original) {
+        // Items nobody animated are left entirely alone.
+        if (!HeldAnimations.animates(item)) {
+            original.call(player, state, partial, pitch, hand, attack, item, lowered, pose, collector, light);
+            return;
+        }
         pose.pushPose();
-        HeldAnimations.apply(pose, item, hand, partial);
-    }
-
-    @Inject(method = "submitArmWithItem", at = @At("RETURN"))
-    private void linkerseelib$restore(PlayerRenderState player, FirstPersonHandsAndItemsRenderState state, float partial,
-            float pitch, InteractionHand hand, float attack, ItemStack item, float lowered, PoseStack pose,
-            SubmitNodeCollector collector, int light, CallbackInfo ci) {
-        pose.popPose();
+        try {
+            HeldAnimations.apply(pose, item, hand, partial);
+            original.call(player, state, partial, pitch, hand, attack, item, lowered, pose, collector, light);
+        } finally {
+            pose.popPose();
+        }
     }
 }

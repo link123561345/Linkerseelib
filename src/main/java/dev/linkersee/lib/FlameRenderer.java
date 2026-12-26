@@ -30,9 +30,6 @@ public final class FlameRenderer {
         void collect(Minecraft minecraft, float partial, Consumer<Jet> jets);
     }
 
-    /** Filled by the mixin with the projection used for this frame. */
-    public static final Matrix4f PROJECTION = new Matrix4f();
-
     private static final Identifier CHAIN = Identifier.fromNamespaceAndPath("linkerseelib", "flame");
     private static final Identifier DATA = Identifier.fromNamespaceAndPath("linkerseelib", "textures/effect/flame.png");
     private static final int WIDTH = 80;
@@ -64,7 +61,7 @@ public final class FlameRenderer {
         minecraft.getTextureManager().register(DATA, data);
     }
 
-    public static void render(GameRenderer renderer, GraphicsResourceAllocator pool) {
+    static void render(GameRenderer renderer, GraphicsResourceAllocator pool, Matrix4f projection) {
         var minecraft = Minecraft.getInstance();
         if (data == null || minecraft.level == null) return;
         var state = renderer.gameRenderState().levelRenderState;
@@ -88,7 +85,7 @@ public final class FlameRenderer {
         BURNS.values().removeIf(burn -> !burn.fed && burn.power <= 0);
         if (BURNS.isEmpty()) return;
 
-        var viewProjection = new Matrix4f(PROJECTION).mul(camera.viewRotationMatrix);
+        var viewProjection = new Matrix4f(projection).mul(camera.viewRotationMatrix);
         viewProjection.invert().get(VALUES, 0);
         int count = 0;
         for (Burn burn : BURNS.values()) {

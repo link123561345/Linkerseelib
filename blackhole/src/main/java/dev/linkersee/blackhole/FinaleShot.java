@@ -1,5 +1,6 @@
 package dev.linkersee.blackhole;
 
+import net.minecraft.world.level.levelgen.Heightmap;
 import dev.linkersee.lib.Cinematic;
 import dev.linkersee.lib.Spline;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -46,7 +47,41 @@ final class FinaleShot {
         float pitch = player.getXRot();
         float fov = minecraft.options.fov().get();
         var ground = new Vec3(sync.x(), sync.y(), sync.z());
+        if (sync.distant()) {
+            distant(eye, yaw, pitch, fov, ground);
+            return;
+        }
         Cinematic.play(Finale.LENGTH, t -> frame(t, eye, yaw, pitch, fov, ground));
+    }
+
+    /**
+     * For someone too far off to see that land: the camera rises over their own head, turns towards the
+     * laboratory, and the hole opens in the sky in that direction.
+     */
+    private static void distant(Vec3 eye, float yaw, float pitch, float fov, Vec3 ground) {
+        var level = Minecraft.getInstance().level;
+        int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(eye.x), Mth.floor(eye.z));
+        var stage = new Vec3(eye.x, Math.max(eye.y + 12, surface + 24), eye.z);
+        var way = new Vec3(ground.x - eye.x, 0, ground.z - eye.z).normalize();
+        var sky = stage.add(way.scale(110)).add(0, 38, 0);
+        BlackHoleClient.later(Finale.HOLE_AT, sky, 9, 200);
+        Cinematic.play(Finale.LENGTH, t -> {
+            if (t < CUT || t >= LEAVE + 15) return frame(t, eye, yaw, pitch, fov, ground);
+            double drift = (t - CUT) / (LEAVE - CUT);
+            Vec3 at = stage.subtract(way.scale(14 - drift * 20)).add(0, drift * 10, 0);
+            Vec3 aim = sky.subtract(0, 14, 0).subtract(at);
+            float down = (float) -Math.toDegrees(Math.atan2(aim.y, Math.sqrt(aim.x * aim.x + aim.z * aim.z)));
+            float turn = (float) -Math.toDegrees(Math.atan2(aim.x, aim.z));
+            float black = Math.max(1 - HoleView.smooth((t - CUT - 2) / 16), HoleView.smooth((t - LEAVE) / 14));
+            float lens = 62 - 14 * HoleView.smooth((t - 90) / 130);
+            return new Cinematic.Frame(at, turn, down, lens, black, shake(t) * 0.6f);
+        });
+    }
+
+    /** A rumble while the land is torn up, and a blow when the hole collapses. */
+    private static float shake(float t) {
+        return Math.min(1, 0.18f * HoleView.smooth((t - 80) / 40) * (1 - HoleView.smooth((t - 200) / 30))
+                + HoleView.smooth((t - BURST) / 4) * (1 - HoleView.smooth((t - BURST - 6) / 26)));
     }
 
     private static Cinematic.Frame frame(float t, Vec3 eye, float yaw, float pitch, float fov, Vec3 ground) {
@@ -63,9 +98,6 @@ final class FinaleShot {
         float down = (float) -Math.toDegrees(Math.atan2(aim.y, Math.sqrt(aim.x * aim.x + aim.z * aim.z)));
         float turn = (float) -Math.toDegrees(Math.atan2(aim.x, aim.z));
         float black = Math.max(1 - HoleView.smooth((t - CUT - 2) / 16), HoleView.smooth((t - LEAVE) / 14));
-        // A rumble while the land is torn up, and a blow when the hole collapses.
-        float shake = 0.18f * HoleView.smooth((t - 80) / 40) * (1 - HoleView.smooth((t - 200) / 30))
-                + HoleView.smooth((t - BURST) / 4) * (1 - HoleView.smooth((t - BURST - 6) / 26));
-        return new Cinematic.Frame(at, turn, down, (float) Spline.at(TIMES, LENS, t).x, black, Math.min(1, shake));
+        return new Cinematic.Frame(at, turn, down, (float) Spline.at(TIMES, LENS, t).x, black, shake(t));
     }
 }

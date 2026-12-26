@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cross",
-  "textures": {
-    "cross": "moreflowers:block/sky_forget_me_not"
-  }
-}

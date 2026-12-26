@@ -1,12 +1,8 @@
 {
-  "required": true,
+  "required": false,
   "package": "dev.linkersee.blackhole.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": [
-    "EntityAccess"
-  ],
   "client": [
-    "GameRendererMixin",
     "HumanoidModelMixin"
   ],
   "injectors": {

@@ -19,6 +19,11 @@ import net.minecraft.world.phys.Vec3;
 public final class BlackHoleClient implements ClientModInitializer {
     private static final Map<Integer, HoleView> HOLES = new LinkedHashMap<>();
     private static ClientLevel level;
+    /** A hole only this player sees, waiting for its moment. */
+    private static Vec3 pendingAt;
+    private static float pendingRadius;
+    private static int pendingIn;
+    private static int pendingLife;
 
     private final Envelope pull = new Envelope(0.4f, 0.6f, 1.2f);
     private float pressure;
@@ -32,6 +37,7 @@ public final class BlackHoleClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(HoleSync.TYPE, (sync, context) -> receive(sync));
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ClientLifecycleEvents.CLIENT_STARTED.register(HoleRenderer::createTexture);
+        dev.linkersee.lib.WorldLayers.register(HoleRenderer::render);
         FinaleShot.register();
         SanitarRenderer.register();
         IncineratorClient.register();
@@ -66,6 +72,14 @@ public final class BlackHoleClient implements ClientModInitializer {
         }
     }
 
+    /** Forms a hole on this client alone, after {@code delay} ticks. */
+    static void later(int delay, Vec3 pos, float radius, int lifetime) {
+        pendingAt = pos;
+        pendingRadius = radius;
+        pendingIn = delay;
+        pendingLife = lifetime;
+    }
+
     /** Motes circling in towards the horizon. */
     private static void swirl(Minecraft minecraft, HoleView hole) {
         if (hole.age < 40) return;
@@ -84,10 +98,15 @@ public final class BlackHoleClient implements ClientModInitializer {
     private void tick(Minecraft minecraft) {
         if (minecraft.level != level) {
             HOLES.clear();
+            pendingAt = null;
             level = minecraft.level;
         }
         pressure = 0;
         if (minecraft.isPaused() || minecraft.player == null) return;
+        if (pendingAt != null && --pendingIn <= 0) {
+            receive(new HoleSync(-1, pendingAt.x, pendingAt.y, pendingAt.z, pendingRadius, 0, pendingLife));
+            pendingAt = null;
+        }
         var iterator = HOLES.values().iterator();
         while (iterator.hasNext()) {
             HoleView hole = iterator.next();

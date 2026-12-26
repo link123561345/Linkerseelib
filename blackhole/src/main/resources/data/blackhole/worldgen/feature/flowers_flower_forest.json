@@ -1,0 +1,88 @@
+{
+ "type": "minecraft:simple_block",
+ "to_place": {
+  "type": "minecraft:weighted",
+  "entries": [
+   {
+    "data": "blackhole:lavender",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:hyacinth",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:crimson_rose",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:golden_marigold",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:white_camellia",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:sky_forget_me_not",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:violet_iris",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:pink_hibiscus",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:amber_chrysanthemum",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:midnight_orchid",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:snowdrop",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:buttercup",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:magenta_cosmos",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:cyan_delphinium",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:coral_anemone",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:emerald_bell",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:black_dahlia",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:peach_tulip",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:silver_edelweiss",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:sunburst_zinnia",
+    "weight": 1
+   }
+  ]
+ }
+}

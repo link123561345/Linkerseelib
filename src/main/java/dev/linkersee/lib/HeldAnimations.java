@@ -28,6 +28,10 @@ public final class HeldAnimations {
         ANIMATIONS.put(item, animation);
     }
 
+    public static boolean animates(ItemStack stack) {
+        return ANIMATIONS.containsKey(stack.getItem());
+    }
+
     public static void apply(PoseStack pose, ItemStack stack, InteractionHand hand, float partial) {
         Animation animation = ANIMATIONS.get(stack.getItem());
         var player = Minecraft.getInstance().player;

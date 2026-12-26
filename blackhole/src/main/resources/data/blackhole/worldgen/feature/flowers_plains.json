@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:simple_block",
+ "to_place": {
+  "type": "minecraft:weighted",
+  "entries": [
+   {
+    "data": "blackhole:golden_marigold",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:sky_forget_me_not",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:buttercup",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:magenta_cosmos",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:sunburst_zinnia",
+    "weight": 1
+   }
+  ]
+ }
+}

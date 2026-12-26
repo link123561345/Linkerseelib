@@ -1,5 +1,6 @@
 package dev.linkersee.blackhole.lab;
 
+import dev.linkersee.lib.BlockFinder;
 import dev.linkersee.blackhole.BlackHoleMod;
 import dev.linkersee.blackhole.Finale;
 import java.util.ArrayList;
@@ -39,6 +40,8 @@ public final class TerminalBlockEntity extends BlockEntity {
     private BlockPos hatch;
     private boolean running;
     private boolean finished;
+    /** The rack that fell most recently: the ending is for those near it. */
+    private BlockPos lastLost;
     private int total;
     private int age;
     // Ten minutes from the start to the critical phase.
@@ -132,11 +135,9 @@ public final class TerminalBlockEntity extends BlockEntity {
     }
 
     private static void flash(ServerLevel level, BlockPos around, boolean on) {
-        for (BlockPos pos : BlockPos.betweenClosed(around.offset(-12, -2, -12), around.offset(12, 6, 12))) {
-            var state = level.getBlockState(pos);
-            if (state.is(LabBlocks.WARNING_LAMP) && state.getValue(AlarmLampBlock.ALARM) != on) {
-                level.setBlock(pos, state.setValue(AlarmLampBlock.ALARM, on), 2);
-            }
+        for (BlockPos pos : BlockFinder.find(level, around.offset(-12, -2, -12), around.offset(12, 6, 12),
+                state -> state.is(LabBlocks.WARNING_LAMP) && state.getValue(AlarmLampBlock.ALARM) != on)) {
+            level.setBlock(pos, level.getBlockState(pos).setValue(AlarmLampBlock.ALARM, on), 2);
         }
     }
 
@@ -162,7 +163,11 @@ public final class TerminalBlockEntity extends BlockEntity {
         alarm(level);
         if (age % 10 == 0) {
             int before = racks.size();
-            racks.removeIf(at -> level.hasChunkAt(at) && !level.getBlockState(at).is(LabBlocks.SERVER));
+            racks.removeIf(at -> {
+                boolean gone = level.hasChunkAt(at) && !level.getBlockState(at).is(LabBlocks.SERVER);
+                if (gone) lastLost = at;
+                return gone;
+            });
             if (racks.size() != before) setChanged();
             if (racks.isEmpty()) {
                 finish(level);
@@ -190,11 +195,9 @@ public final class TerminalBlockEntity extends BlockEntity {
 
     private void scan(ServerLevel level) {
         emitters.clear();
-        for (BlockPos at : BlockPos.betweenClosed(worldPosition.offset(-SCAN, -14, -SCAN), worldPosition.offset(SCAN, 8, SCAN))) {
-            if (!level.hasChunkAt(at)) continue;
-            var state = level.getBlockState(at);
-            if (state.is(LabBlocks.SERVER)) racks.add(at.immutable());
-            else if (state.is(LabBlocks.EMITTER)) emitters.add(at.immutable());
+        for (BlockPos at : BlockFinder.find(level, worldPosition.offset(-SCAN, -14, -SCAN),
+                worldPosition.offset(SCAN, 8, SCAN), state -> state.is(LabBlocks.SERVER) || state.is(LabBlocks.EMITTER))) {
+            (level.getBlockState(at).is(LabBlocks.SERVER) ? racks : emitters).add(at);
         }
     }
 
@@ -244,7 +247,8 @@ public final class TerminalBlockEntity extends BlockEntity {
         level.setBlock(worldPosition, getBlockState().setValue(TerminalBlock.LIT, false), 3);
         BlackHoleMod.removeNear(level, worldPosition, REACH + 16);
         // The hatch is straight behind the terminal; the sky above it is where the rest happens.
-        Finale.start(level, hatch != null ? hatch : worldPosition.offset(0, 0, -26));
+        Finale.start(level, hatch != null ? hatch : worldPosition.offset(0, 0, -26),
+                lastLost != null ? lastLost : worldPosition);
         play(SoundEvents.BEACON_DEACTIVATE, 0.5f);
         var advancement = level.getServer().getAdvancements().get(Identifier.fromNamespaceAndPath("blackhole", "new_world"));
         for (ServerPlayer player : nearby(level)) {

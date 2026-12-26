@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:simple_block",
+ "to_place": {
+  "type": "minecraft:weighted",
+  "entries": [
+   {
+    "data": "blackhole:hyacinth",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:crimson_rose",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:violet_iris",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:peach_tulip",
+    "weight": 1
+   }
+  ]
+ }
+}

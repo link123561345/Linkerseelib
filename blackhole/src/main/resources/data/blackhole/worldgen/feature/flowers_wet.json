@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:simple_block",
+ "to_place": {
+  "type": "minecraft:weighted",
+  "entries": [
+   {
+    "data": "blackhole:pink_hibiscus",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:midnight_orchid",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:cyan_delphinium",
+    "weight": 1
+   }
+  ]
+ }
+}

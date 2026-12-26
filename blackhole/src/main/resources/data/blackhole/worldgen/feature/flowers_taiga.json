@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:simple_block",
+ "to_place": {
+  "type": "minecraft:weighted",
+  "entries": [
+   {
+    "data": "blackhole:lavender",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:emerald_bell",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:black_dahlia",
+    "weight": 1
+   }
+  ]
+ }
+}

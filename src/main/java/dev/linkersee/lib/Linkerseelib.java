@@ -20,10 +20,13 @@ public final class Linkerseelib implements ClientModInitializer {
 
     private static final List<Effect> EFFECTS = new ArrayList<>();
     private static final Mixer MIXER = new Mixer();
-    private static final float[] SCALES = new float[Channel.values().length];
+    private static final Channel[] CHANNELS = Channel.values();
+    private static final float[] SCALES = new float[CHANNELS.length];
     private static Config config = new Config();
     private static float caveSound;
     private static float blast;
+    private static float warden;
+    private static int wardenWait;
     private static boolean listening;
 
     public static void register(Effect effect) {
@@ -58,11 +61,16 @@ public final class Linkerseelib implements ClientModInitializer {
         }
         if (client.isPaused()) return;
 
+        // A warden does not cross its range in a quarter of a second.
+        if (--wardenWait <= 0) {
+            wardenWait = 5;
+            warden = wardenProximity(client, player);
+        }
         Signals signals = new Signals(
                 1 - player.getFoodData().getFoodLevel() / 20f,
                 Math.clamp(1 - player.getAirSupply() / (float) player.getMaxAirSupply(), 0, 1),
                 Math.clamp(1 - player.getHealth() / player.getMaxHealth(), 0, 1),
-                wardenProximity(client, player),
+                warden,
                 caveSound,
                 blast);
         blast = 0;
@@ -71,7 +79,7 @@ public final class Linkerseelib implements ClientModInitializer {
         for (Effect effect : EFFECTS) effect.tick(signals, MIXER, TICK);
 
         float distortion = client.options.screenEffectScale().get().floatValue();
-        for (Channel c : Channel.values()) {
+        for (Channel c : CHANNELS) {
             float vanilla = switch (c) {
                 case FOCUS, SHAKE -> distortion;
                 case FOV_NARROWING -> client.options.fovEffectScale().get().floatValue();

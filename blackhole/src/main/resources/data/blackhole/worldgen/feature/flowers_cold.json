@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:simple_block",
+ "to_place": {
+  "type": "minecraft:weighted",
+  "entries": [
+   {
+    "data": "blackhole:sky_forget_me_not",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:snowdrop",
+    "weight": 1
+   },
+   {
+    "data": "blackhole:silver_edelweiss",
+    "weight": 1
+   }
+  ]
+ }
+}

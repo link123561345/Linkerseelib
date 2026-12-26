@@ -1,11 +1,11 @@
 {
  "values": [
-  "moreflowers:flowers_plains",
-  "moreflowers:flowers_forest",
-  "moreflowers:flowers_taiga",
-  "moreflowers:flowers_wet",
-  "moreflowers:flowers_warm",
-  "moreflowers:flowers_cold",
-  "moreflowers:flowers_flower_forest"
+  "blackhole:flowers_plains",
+  "blackhole:flowers_forest",
+  "blackhole:flowers_taiga",
+  "blackhole:flowers_wet",
+  "blackhole:flowers_warm",
+  "blackhole:flowers_cold",
+  "blackhole:flowers_flower_forest"
  ]
 }

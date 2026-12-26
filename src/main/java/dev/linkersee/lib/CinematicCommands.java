@@ -33,8 +33,15 @@ final class CinematicCommands {
     }
 
     static void register() {
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(
-                ClientCommands.literal("cine")
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> {
+            dispatcher.register(tree("linkerseecine"));
+            // The short name only if nobody else has taken it.
+            if (dispatcher.getRoot().getChild("cine") == null) dispatcher.register(tree("cine"));
+        });
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<FabricClientCommandSource> tree(String name) {
+        return ClientCommands.literal(name)
                         .executes(c -> say(c.getSource(), "help"))
                         .then(ClientCommands.literal("point")
                                 .executes(c -> point(c.getSource(), 3))
@@ -71,7 +78,7 @@ final class CinematicCommands {
                                         .executes(c -> save(c.getSource(), StringArgumentType.getString(c, "name")))))
                         .then(ClientCommands.literal("load")
                                 .then(ClientCommands.argument("name", StringArgumentType.word())
-                                        .executes(c -> load(c.getSource(), StringArgumentType.getString(c, "name")))))));
+                                        .executes(c -> load(c.getSource(), StringArgumentType.getString(c, "name")))));
     }
 
     private static int point(FabricClientCommandSource source, float seconds) {

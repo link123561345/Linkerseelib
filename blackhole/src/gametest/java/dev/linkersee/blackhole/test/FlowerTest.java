@@ -24,11 +24,12 @@ public class FlowerTest implements FabricClientGameTest {
         "peach_tulip", "silver_edelweiss", "sunburst_zinnia"};
 
     private static Block block(String name) {
-        return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("moreflowers", name));
+        return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("blackhole", name));
     }
 
     private static boolean ours(Block block) {
-        return BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("moreflowers");
+        var key = BuiltInRegistries.BLOCK.getKey(block);
+        return key.getNamespace().equals("blackhole") && java.util.Arrays.asList(NAMES).contains(key.getPath());
     }
 
     @Override
@@ -40,8 +41,8 @@ public class FlowerTest implements FabricClientGameTest {
             server.runCommand("tp @a 0.5 -60 0.5 0 30");
             context.waitTicks(20);
             for (int i = 0; i < NAMES.length; i++) {
-                server.runCommand("setblock " + (i % 10 - 5) + " -60 " + (4 + i / 10 * 2) + " moreflowers:" + NAMES[i]);
-                server.runCommand("setblock " + (i % 10 - 5) + " -60 " + (8 + i / 10 * 2) + " moreflowers:potted_" + NAMES[i]);
+                server.runCommand("setblock " + (i % 10 - 5) + " -60 " + (4 + i / 10 * 2) + " blackhole:" + NAMES[i]);
+                server.runCommand("setblock " + (i % 10 - 5) + " -60 " + (8 + i / 10 * 2) + " blackhole:potted_" + NAMES[i]);
             }
             context.waitTicks(20);
             server.runOnServer(s -> {
@@ -51,7 +52,7 @@ public class FlowerTest implements FabricClientGameTest {
                         throw new AssertionError("not planted or not a small flower: " + NAMES[i]);
                     }
                     if (s.getRecipeManager().getRecipes().stream()
-                            .noneMatch(r -> r.id().identifier().getNamespace().equals("moreflowers"))) {
+                            .noneMatch(r -> java.util.Arrays.asList(NAMES).stream().anyMatch(n -> r.id().identifier().getPath().contains(n)))) {
                         throw new AssertionError("no dye recipes");
                     }
                 }
@@ -60,12 +61,21 @@ public class FlowerTest implements FabricClientGameTest {
             context.waitTicks(20);
             context.takeScreenshot("40_flowers");
 
+            // The names from before 7.2 still lead to the same flowers.
+            server.runCommand("setblock 0 -60 2 moreflowers:lavender");
+            context.waitTicks(5);
+            server.runOnServer(s -> {
+                if (!s.overworld().getBlockState(new BlockPos(0, -60, 2)).is(block("lavender"))) {
+                    throw new AssertionError("an old flower name no longer works");
+                }
+            });
+
             context.runOnClient(client -> {
                 CreativeModeTabs.tryRebuildTabContents(client.player.connection.enabledFeatures(), false,
                         client.level.registryAccess());
                 var tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(CreativeModeTabs.NATURAL_BLOCKS);
                 long listed = tab.getDisplayItems().stream()
-                        .filter(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("moreflowers"))
+                        .filter(stack -> java.util.Arrays.asList(NAMES).contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()))
                         .count();
                 if (listed != NAMES.length) throw new AssertionError("flowers in the tab: " + listed);
             });

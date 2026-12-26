@@ -1,5 +1,6 @@
 package dev.linkersee.lib.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.linkersee.lib.Channel;
 import dev.linkersee.lib.Cinematic;
 import dev.linkersee.lib.Linkerseelib;
@@ -12,7 +13,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 // Fabric API has no event for FOV or camera rotation.
 @Mixin(Camera.class)
@@ -32,15 +32,13 @@ abstract class CameraMixin {
     @Shadow
     private boolean detached;
 
-    @Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
-    private void linkerseelib$narrow(float partialTick, CallbackInfoReturnable<Float> cir) {
+    // Modifying the result, not replacing it, leaves zoom mods free to do their own part.
+    @ModifyReturnValue(method = "calculateFov", at = @At("RETURN"))
+    private float linkerseelib$narrow(float original, float partialTick) {
         Cinematic.Frame frame = Cinematic.frame(partialTick);
-        if (frame != null) {
-            cir.setReturnValue(frame.fov());
-            return;
-        }
+        if (frame != null) return frame.fov();
         float amount = Linkerseelib.mixer().value(Channel.FOV_NARROWING, partialTick);
-        if (amount > 0) cir.setReturnValue(cir.getReturnValueF() * (1 - amount));
+        return amount > 0 ? original * (1 - amount) : original;
     }
 
     @Inject(method = "update", at = @At(value = "INVOKE",
