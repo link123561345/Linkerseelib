@@ -33,6 +33,10 @@ Creative mode has two tabs: **Laboratory: Blocks** and **Laboratory: Items**. Th
 - **Gas Canister**: two iron ingots, coal and gunpowder, or a drop from staff (about one in three). Staff never use up fuel; each burner starts with 5 to 78%.
 - **Ending**: when the last data hall falls, the camera climbs out to the surface and a huge black hole takes the top layer of ground within 18 blocks of the hatch. This is permanent and covers soil, grass, sand, gravel, snow and leaves, including any you placed yourself. It plays for players within 500 blocks of the last server to fall. Those more than 96 blocks from the hatch see the camera rise over their own head and the hole open in the laboratory's direction. Preview: `/blackhole finale` (operators only; it really removes the ground).
 
+## Polish (7.3)
+
+Ukrainian (`uk_ua`) throughout; repainted textures (the flowers are the author's own and untouched); moving screens, server lights, emitter, reactor, wash pad, tanks and locks; new poses for the staff and the head scientist; small movements for things held in the hand; dropped items are no longer destroyed by holes.
+
 ## Living with other mods (7.2)
 
 - Hooks into the game are optional: if another mod has rewritten a method, that one effect is missing and the game still starts.
