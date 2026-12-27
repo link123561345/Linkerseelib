@@ -2,6 +2,7 @@ package dev.linkersee.blackhole.test;
 
 import dev.linkersee.blackhole.BlackHoleMod;
 import dev.linkersee.blackhole.lab.Echo;
+import dev.linkersee.blackhole.lab.LabGear;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -39,14 +40,7 @@ public class EchoTest implements FabricClientGameTest {
             server.runCommand("tp @a 0.5 -60 0.5 180 5");
             context.waitTicks(30);
             double after = echoZ(server);
-            if (held - after < 2) throw new AssertionError("did not move unwatched: " + held + " -> " + after + server.computeOnServer(s -> {
-                var echo = s.overworld().getEntitiesOfClass(Echo.class, AROUND).getFirst();
-                var player = s.getPlayerList().getPlayers().getFirst();
-                return "; watched " + echo.watched() + ", target " + echo.getTarget() + ", path "
-                        + echo.getNavigation().getPath() + ", yaw " + player.getYRot() + ", head " + player.getYHeadRot()
-                        + ", view " + player.getViewVector(1) + ", survival " + !player.isCreative() + ", at "
-                        + player.position() + ", difficulty " + s.overworld().getDifficulty();
-            }));
+            if (held - after < 2) throw new AssertionError("did not move unwatched: " + held + " -> " + after);
 
             server.runCommand("item replace entity @a weapon.mainhand with blackhole:geiger_counter");
             server.runCommand("tp @a 0.5 -60 0.5 0 5");
@@ -56,7 +50,11 @@ public class EchoTest implements FabricClientGameTest {
             server.runCommand("damage @e[type=blackhole:echo,limit=1] 100 minecraft:player_attack by @p");
             context.waitTicks(25);
             server.runOnServer(s -> {
-                if (s.overworld().getEntitiesOfClass(ItemEntity.class, AROUND).isEmpty()) {
+                // It may already have been picked up: the echo dies close by.
+                boolean held = s.getPlayerList().getPlayers().getFirst().getInventory()
+                        .countItem(LabGear.SHARD) > 0;
+                if (!held && s.overworld().getEntitiesOfClass(ItemEntity.class, AROUND,
+                        e -> e.getItem().is(LabGear.SHARD)).isEmpty()) {
                     throw new AssertionError("the echo left no shard");
                 }
             });
