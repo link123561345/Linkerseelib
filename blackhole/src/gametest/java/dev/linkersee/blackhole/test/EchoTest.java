@@ -51,9 +51,9 @@ public class EchoTest implements FabricClientGameTest {
             context.waitTicks(25);
             server.runOnServer(s -> {
                 // It may already have been picked up: the echo dies close by.
-                boolean held = s.getPlayerList().getPlayers().getFirst().getInventory()
+                boolean carried = s.getPlayerList().getPlayers().getFirst().getInventory()
                         .countItem(LabGear.SHARD) > 0;
-                if (!held && s.overworld().getEntitiesOfClass(ItemEntity.class, AROUND,
+                if (!carried && s.overworld().getEntitiesOfClass(ItemEntity.class, AROUND,
                         e -> e.getItem().is(LabGear.SHARD)).isEmpty()) {
                     throw new AssertionError("the echo left no shard");
                 }
