@@ -79,7 +79,12 @@ public final class Echo extends Monster {
             entityData.set(WATCHED, seen);
             if (!seen) level.playSound(null, blockPosition(), SoundEvents.SCULK_CLICKING, getSoundSource(), 1, 0.5f);
         }
-        if (seen) getNavigation().stop();
+        if (seen) {
+            getNavigation().stop();
+        } else if (getTarget() != null && getNavigation().isDone() && !isWithinMeleeAttackRange(getTarget())) {
+            // The attack goal rarely paths again to someone who only turned away, so it sets off by itself.
+            getNavigation().moveTo(getTarget(), 1.0);
+        }
     }
 
     @Override
