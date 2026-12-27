@@ -1,0 +1,40 @@
+[12:05:04] [main/WARN] (FabricLoader/Mixin) Error loading class: traben/entity_model_features/models/parts/EMFModelPart (java.lang.ClassNotFoundException: traben/entity_model_features/models/parts/EMFModelPart)
+[12:05:04] [main/WARN] (FabricLoader/Mixin) Error loading class: mezz/jei/fabric/platform/RenderHelper (java.lang.ClassNotFoundException: mezz/jei/fabric/platform/RenderHelper)
+java.lang.RuntimeException: cloth-config not loaded
+libEGL warning: DRI3 error: Could not get DRI3 device
+[12:05:14] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[12:05:14] [Render thread/WARN] (ModernFix) Failed to initialize Linux Narrator. Make sure you have libflite installed!
+[12:05:18] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+exit 0
+[12:05:28] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Horizon Leggings]
+[12:05:28] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Horizon Boots]
+[12:05:28] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Horizon Blade]
+[12:05:29] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[12:05:30] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.500000, -30.000000, 0.500000
+[12:05:33] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Hole Artifact]
+[12:05:33] [Server thread/INFO] (Minecraft) System chat: Summoned new Dirt
+[12:05:36] [Server thread/INFO] (Minecraft) System chat: Set spawn point to 40, -60, 40 [0.0, 0.0] in minecraft:overworld for Player0
+[12:05:36] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Air]
+[12:05:36] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Hole Artifact]
+[12:05:36] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.500000, -60.000000, 0.500000
+[12:05:38] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[12:05:38] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[12:05:38] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[12:05:38] [Server thread/INFO] (Minecraft) Stopping server
+[12:05:38] [Server thread/INFO] (Minecraft) Saving players
+[12:05:38] [Server thread/INFO] (Minecraft) Saving worlds
+[12:05:38] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[12:05:39] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[12:05:39] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[12:05:39] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[12:05:39] [Render thread/INFO] (Minecraft) Stopping!
+[12:05:39] [Render thread/INFO] (Iris) Destroying pipeline minecraft:overworld
+
+[Incubating] Problems report is available at: file:///home/runner/work/Linkerseelib/Linkerseelib/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 57s
+14 actionable tasks: 12 executed, 2 up-to-date
+Configuration cache entry stored.
+exit 0
