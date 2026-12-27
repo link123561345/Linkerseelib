@@ -33,6 +33,13 @@ Creative mode has two tabs: **Laboratory: Blocks** and **Laboratory: Items**. Th
 - **Gas Canister**: two iron ingots, coal and gunpowder, or a drop from staff (about one in three). Staff never use up fuel; each burner starts with 5 to 78%.
 - **Ending**: when the last data hall falls, the camera climbs out to the surface and a huge black hole takes the top layer of ground within 18 blocks of the hatch. This is permanent and covers soil, grass, sand, gravel, snow and leaves, including any you placed yourself. It plays for players within 500 blocks of the last server to fall. Those more than 96 blocks from the hatch see the camera rise over their own head and the hole open in the laboratory's direction. Preview: `/blackhole finale` (operators only; it really removes the ground).
 
+## Horizon gear (7.5)
+
+- Armour, blade and pickaxe, made at a smithing table: mystery stone (template), the diamond piece, horizon shard. Enchantments carry over; horizon shards repair them.
+- Full armour set: holes cannot pull the wearer, no radiation, no fall damage.
+- Blade: a blow drags nearby monsters to the one struck. Pickaxe: draws drops to its holder; crouch to stop.
+- Hole Artifact: a magnet in the off hand, no fall damage in either hand, look straight up and use to go home (5 min cooldown). Its thrown holes sometimes bring out an Echo, so shards never run out.
+
 ## The other side (7.4)
 
 - **Echo**: something that answers from a hole during the experiment. It moves and strikes only while no player is looking at it. It leaves a horizon shard.
