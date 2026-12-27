@@ -39,7 +39,14 @@ public class EchoTest implements FabricClientGameTest {
             server.runCommand("tp @a 0.5 -60 0.5 180 5");
             context.waitTicks(30);
             double after = echoZ(server);
-            if (held - after < 2) throw new AssertionError("did not move unwatched: " + held + " -> " + after);
+            if (held - after < 2) throw new AssertionError("did not move unwatched: " + held + " -> " + after + server.computeOnServer(s -> {
+                var echo = s.overworld().getEntitiesOfClass(Echo.class, AROUND).getFirst();
+                var player = s.getPlayerList().getPlayers().getFirst();
+                return "; watched " + echo.watched() + ", target " + echo.getTarget() + ", path "
+                        + echo.getNavigation().getPath() + ", yaw " + player.getYRot() + ", head " + player.getYHeadRot()
+                        + ", view " + player.getViewVector(1) + ", survival " + !player.isCreative() + ", at "
+                        + player.position() + ", difficulty " + s.overworld().getDifficulty();
+            }));
 
             server.runCommand("item replace entity @a weapon.mainhand with blackhole:geiger_counter");
             server.runCommand("tp @a 0.5 -60 0.5 0 5");

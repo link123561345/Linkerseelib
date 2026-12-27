@@ -65,7 +65,7 @@ public final class Echo extends Monster {
             if (player.isSpectator() || !player.isAlive()) continue;
             Vec3 to = middle.subtract(player.getEyePosition());
             double distance = to.length();
-            if (distance > SIGHT || player.getViewVector(1).dot(to.scale(1 / distance)) < 0.55) continue;
+            if (distance > SIGHT || player.getLookAngle().dot(to.scale(1 / distance)) < 0.55) continue;
             if (player.hasLineOfSight(this)) return true;
         }
         return false;
