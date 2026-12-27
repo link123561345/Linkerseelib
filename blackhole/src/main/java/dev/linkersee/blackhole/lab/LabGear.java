@@ -60,6 +60,7 @@ public final class LabGear {
         sound("whisper");
         Contamination.register();
         Singularities.register();
+        Horizon.register();
         LabStory.register();
     }
 

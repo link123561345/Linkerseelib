@@ -28,11 +28,13 @@ final class Singularities {
         private final ServerLevel level;
         private final float radius;
         private final int lifetime;
+        private final boolean answers;
         private Vec3 pos;
         private Vec3 velocity;
         private int age;
 
-        private Flight(ServerLevel level, Vec3 pos, Vec3 velocity, float radius, int lifetime) {
+        private Flight(ServerLevel level, Vec3 pos, Vec3 velocity, float radius, int lifetime, boolean answers) {
+            this.answers = answers;
             this.level = level;
             this.pos = pos;
             this.velocity = velocity;
@@ -57,6 +59,8 @@ final class Singularities {
                     .isEmpty()) centre = pos;
             if (!BlackHoleMod.spawn(level, centre, radius, lifetime, false)) {
                 level.playSound(null, BlockPos.containing(pos), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1, 0.7f);
+            } else if (answers && level.getRandom().nextBoolean()) {
+                answer(level, BlockPos.containing(pos));
             }
             return false;
         }
@@ -65,16 +69,28 @@ final class Singularities {
     private Singularities() {
     }
 
+    /** Something steps through beside the hole: the one source of shards that never runs out. */
+    private static void answer(ServerLevel level, BlockPos near) {
+        var random = level.getRandom();
+        for (int attempt = 0; attempt < 8; attempt++) {
+            BlockPos at = near.offset(random.nextInt(9) - 4, random.nextInt(3) - 1, random.nextInt(9) - 4);
+            if (level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty()) continue;
+            if (!level.noCollision(LabMobs.ECHO.getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(at)))) continue;
+            LabMobs.spawn(level, LabMobs.ECHO, at);
+            return;
+        }
+    }
+
     static void register() {
         ServerTickEvents.END_LEVEL_TICK.register(level ->
                 FLYING.removeIf(flight -> flight.level == level && !flight.tick()));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> FLYING.clear());
     }
 
-    static void launch(ServerLevel level, Player player, float radius, int lifetime) {
+    static void launch(ServerLevel level, Player player, float radius, int lifetime, boolean answers) {
         Vec3 look = player.getViewVector(1);
         FLYING.add(new Flight(level, player.getEyePosition().add(look.scale(0.6)), look.scale(1.1).add(0, 0.12, 0),
-                radius, lifetime));
+                radius, lifetime, answers));
         level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1, 0.6f);
     }
 }

@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.tags.TagKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.Registries;
+import dev.linkersee.blackhole.lab.Horizon;
 import dev.linkersee.blackhole.lab.Sanitar;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -106,7 +107,7 @@ final class BlackHole {
         double range = radius * 8;
         for (Entity entity : level.getEntities((Entity) null, AABB.ofSize(centre, range * 2, range * 2, range * 2))) {
             // The suits are weighted: the staff worked next to these for years.
-            if (entity instanceof Sanitar || !movable(entity)) continue;
+            if (entity instanceof Sanitar || Horizon.full(entity) || !movable(entity)) continue;
             if (entity instanceof Player player && player.getAbilities().instabuild) continue;
             Vec3 to = centre.subtract(entity.getBoundingBox().getCenter());
             double distance = to.length();

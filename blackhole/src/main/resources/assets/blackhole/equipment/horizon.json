@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "blackhole:horizon"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "blackhole:horizon"
+      }
+    ]
+  }
+}

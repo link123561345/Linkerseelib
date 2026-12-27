@@ -235,5 +235,18 @@
   "entity.blackhole.echo.description": "Something answered from the other side. It moves only while nobody is looking.",
   "item.blackhole.echo_spawn_egg": "Echo Spawn Egg",
   "blackhole.geiger": "Geiger %s µSv/h",
-  "item.blackhole.hole_artifact.tip3": "Use: throw a singularity. Crouch and use: push everything away."
+  "item.blackhole.hole_artifact.tip3": "Use: singularity. Crouch + use: push away. Look up + use: go home.",
+  "item.blackhole.horizon_helmet": "Horizon Helmet",
+  "item.blackhole.horizon_chestplate": "Horizon Chestplate",
+  "item.blackhole.horizon_leggings": "Horizon Leggings",
+  "item.blackhole.horizon_boots": "Horizon Boots",
+  "item.blackhole.horizon_blade": "Horizon Blade",
+  "item.blackhole.horizon_pickaxe": "Horizon Pickaxe",
+  "item.blackhole.horizon_helmet.tip": "Full set: holes cannot pull you, no radiation, no fall damage.",
+  "item.blackhole.horizon_chestplate.tip": "Full set: holes cannot pull you, no radiation, no fall damage.",
+  "item.blackhole.horizon_leggings.tip": "Full set: holes cannot pull you, no radiation, no fall damage.",
+  "item.blackhole.horizon_boots.tip": "Full set: holes cannot pull you, no radiation, no fall damage.",
+  "item.blackhole.horizon_blade.tip": "A blow drags nearby monsters to the one you hit.",
+  "item.blackhole.horizon_pickaxe.tip": "Draws drops to you. Crouch to stop.",
+  "item.blackhole.hole_artifact.tip4": "In the off hand: a magnet. In either hand: no fall damage."
 }

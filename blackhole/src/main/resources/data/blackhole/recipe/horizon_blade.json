@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "blackhole:mystery_stone",
+  "base": "minecraft:diamond_sword",
+  "addition": "blackhole:horizon_shard",
+  "result": {
+    "id": "blackhole:horizon_blade"
+  }
+}

@@ -235,5 +235,18 @@
   "entity.blackhole.echo.description": "С той стороны ответили. Оно движется, только пока никто не смотрит.",
   "item.blackhole.echo_spawn_egg": "Яйцо призыва: Эхо",
   "blackhole.geiger": "Дозиметр %s мкЗв/ч",
-  "item.blackhole.hole_artifact.tip3": "ПКМ: бросить сингулярность. Присев + ПКМ: оттолкнуть всё вокруг."
+  "item.blackhole.hole_artifact.tip3": "ПКМ: сингулярность. Присев: толчок. Глядя вверх: домой.",
+  "item.blackhole.horizon_helmet": "Шлем горизонта",
+  "item.blackhole.horizon_chestplate": "Нагрудник горизонта",
+  "item.blackhole.horizon_leggings": "Поножи горизонта",
+  "item.blackhole.horizon_boots": "Ботинки горизонта",
+  "item.blackhole.horizon_blade": "Клинок горизонта",
+  "item.blackhole.horizon_pickaxe": "Кирка горизонта",
+  "item.blackhole.horizon_helmet.tip": "Полный набор: дыры не тянут, нет облучения и урона от падения.",
+  "item.blackhole.horizon_chestplate.tip": "Полный набор: дыры не тянут, нет облучения и урона от падения.",
+  "item.blackhole.horizon_leggings.tip": "Полный набор: дыры не тянут, нет облучения и урона от падения.",
+  "item.blackhole.horizon_boots.tip": "Полный набор: дыры не тянут, нет облучения и урона от падения.",
+  "item.blackhole.horizon_blade.tip": "Удар стягивает соседних монстров к тому, по кому попал.",
+  "item.blackhole.horizon_pickaxe.tip": "Притягивает добычу. Присядь, чтобы остановить.",
+  "item.blackhole.hole_artifact.tip4": "В левой руке: магнит. В любой руке: падения не ранят."
 }

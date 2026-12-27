@@ -50,7 +50,7 @@ public final class Contamination {
                 change = -8;
                 level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,
                         player.getX(), player.getY() + 2.1, player.getZ(), 6, 0.3, 0.05, 0.3, 0.02);
-            } else if (suit) {
+            } else if (suit || Horizon.full(player)) {
                 change = -0.5f;
             } else {
                 if (BlackHoleMod.holesNear(level, player.blockPosition(), 12) > 0) change = 2.2f;

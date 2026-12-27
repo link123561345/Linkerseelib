@@ -17,7 +17,7 @@ final class GrenadeItem extends TipItem {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level instanceof ServerLevel server) {
-            Singularities.launch(server, player, 0.6f, 100);
+            Singularities.launch(server, player, 0.6f, 100, false);
             player.getCooldowns().addCooldown(stack, 40);
             if (!player.isCreative()) stack.shrink(1);
         }
