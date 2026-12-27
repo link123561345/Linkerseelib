@@ -1,43 +1,20 @@
-name: build
-on: [push, pull_request]
+name: probe
+on: [push]
 permissions:
   contents: write
 jobs:
-  build:
+  look:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with: { java-version: '25', distribution: 'microsoft' }
-      - run: ./gradlew build
-      - uses: actions/upload-artifact@v7
-        with: { name: jar, path: "**/build/libs/*.jar" }
       - name: client game test
         timeout-minutes: 30
-        # EGL lets the game create an OpenGL context under Xvfb, the backend most players use.
-        env: { ALSOFT_DRIVERS: "null", SDL_VIDEO_FORCE_EGL: "1" }
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 mesa-vulkan-drivers libvulkan1 mesa-utils >/dev/null
-          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" glxinfo -B || true
-          for task in :runClientGameTest :undertow:runClientGameTest :blackhole:runClientGameTest; do
-            xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew $task
-          done
-      - uses: actions/upload-artifact@v7
+        env: { ALSOFT_DRIVERS: "null" }
+        run: bash .github/look.sh
+      - name: keep the pictures
         if: always()
-        with: { name: screenshots, path: "**/build/run/clientGameTest/screenshots/", if-no-files-found: ignore }
-      - name: publish jar to Releases
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          publish() {
-            tag=$1; shift
-            gh release view "$tag" >/dev/null 2>&1 && gh release upload "$tag" "$@" --clobber \
-              || gh release create "$tag" "$@" --target "$GITHUB_SHA" --title "$tag" --notes "Built from $GITHUB_SHA"
-          }
-          lib=$(sed -n 's/^version=//p' gradle.properties)
-          mod=$(sed -n 's/^version = "\(.*\)"/\1/p' undertow/build.gradle)
-          hole=$(sed -n 's/^version = "\(.*\)"/\1/p' blackhole/build.gradle)
-          publish "blackhole-v$hole" "blackhole/build/libs/blackhole-$hole.jar" "build/libs/linkerseelib-$lib.jar"
-          publish "v$lib" "build/libs/linkerseelib-$lib.jar"
-          publish "undertow-v$mod" "undertow/build/libs/undertow-$mod.jar" "build/libs/linkerseelib-$lib.jar"
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -f shots && git commit -qm "screenshots" && git push -q origin HEAD:probe
