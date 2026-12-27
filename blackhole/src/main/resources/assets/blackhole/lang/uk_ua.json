@@ -17,7 +17,7 @@
   "block.blackhole.poster": "Обірваний плакат",
   "item.blackhole.hole_artifact": "Артефакт діри",
   "item.blackhole.hole_artifact.tip1": "Усередині щось досі обертається.",
-  "item.blackhole.hole_artifact.tip2": "Його час ще не настав.",
+  "item.blackhole.hole_artifact.tip2": "Його час настав.",
   "itemGroup.blackhole": "Лабораторія: предмети",
   "advancement.blackhole.new_world.description": "Знищити дата-центр і зупинити експеримент",
   "blackhole.terminal.start": "[СИСТЕМА] Експеримент відновлено. Формуються сингулярності!",
@@ -224,5 +224,16 @@
   "block.blackhole.potted_silver_edelweiss": "Горщик: Срібний едельвейс",
   "block.blackhole.potted_sunburst_zinnia": "Горщик: Сонячна цинія",
   "blackhole.too_many": "Забагато чорних дір",
-  "advancement.blackhole.new_world.title": "Новий світ"
+  "advancement.blackhole.new_world.title": "Новий світ",
+  "item.blackhole.geiger_counter": "Дозиметр",
+  "item.blackhole.geiger_counter.tip": "Тримай у руці: він тріщить і показує, де поруч щось не так.",
+  "item.blackhole.horizon_shard": "Уламок горизонту",
+  "item.blackhole.horizon_shard.tip": "Усе, що лишилося від Відлуння. Він досі щось тягне.",
+  "item.blackhole.singularity_grenade": "Сингулярна граната",
+  "item.blackhole.singularity_grenade.tip": "Відкриває на кілька секунд маленьку чорну діру. Не кидай під ноги.",
+  "entity.blackhole.echo": "Відлуння",
+  "entity.blackhole.echo.description": "З того боку відповіли. Воно рухається, лише поки ніхто не дивиться.",
+  "item.blackhole.echo_spawn_egg": "Яйце виклику: Відлуння",
+  "blackhole.geiger": "Дозиметр %s мкЗв/год",
+  "item.blackhole.hole_artifact.tip3": "ПКМ: кинути сингулярність. Присівши + ПКМ: відштовхнути все довкола."
 }

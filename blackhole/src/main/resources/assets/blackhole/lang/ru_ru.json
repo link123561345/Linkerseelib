@@ -17,7 +17,7 @@
   "block.blackhole.poster": "Оборванный плакат",
   "item.blackhole.hole_artifact": "Артефакт дыры",
   "item.blackhole.hole_artifact.tip1": "Внутри что-то всё ещё вращается.",
-  "item.blackhole.hole_artifact.tip2": "Его время ещё не пришло.",
+  "item.blackhole.hole_artifact.tip2": "Его время пришло.",
   "itemGroup.blackhole": "Лаборатория: предметы",
   "advancement.blackhole.new_world.description": "Уничтожить дата-центр и остановить эксперимент",
   "blackhole.terminal.start": "[СИСТЕМА] Эксперимент возобновлён. Формируются сингулярности!",
@@ -224,5 +224,16 @@
   "block.blackhole.potted_silver_edelweiss": "Горшок: Серебряный эдельвейс",
   "block.blackhole.potted_sunburst_zinnia": "Горшок: Солнечная циния",
   "blackhole.too_many": "Слишком много чёрных дыр",
-  "advancement.blackhole.new_world.title": "Новый мир"
+  "advancement.blackhole.new_world.title": "Новый мир",
+  "item.blackhole.geiger_counter": "Дозиметр",
+  "item.blackhole.geiger_counter.tip": "Держи в руке: он трещит и указывает, где рядом неладно.",
+  "item.blackhole.horizon_shard": "Осколок горизонта",
+  "item.blackhole.horizon_shard.tip": "Всё, что осталось от Эха. Он до сих пор что-то тянет.",
+  "item.blackhole.singularity_grenade": "Сингулярная граната",
+  "item.blackhole.singularity_grenade.tip": "Открывает на несколько секунд маленькую чёрную дыру. Не роняй под ноги.",
+  "entity.blackhole.echo": "Эхо",
+  "entity.blackhole.echo.description": "С той стороны ответили. Оно движется, только пока никто не смотрит.",
+  "item.blackhole.echo_spawn_egg": "Яйцо призыва: Эхо",
+  "blackhole.geiger": "Дозиметр %s мкЗв/ч",
+  "item.blackhole.hole_artifact.tip3": "ПКМ: бросить сингулярность. Присев + ПКМ: оттолкнуть всё вокруг."
 }

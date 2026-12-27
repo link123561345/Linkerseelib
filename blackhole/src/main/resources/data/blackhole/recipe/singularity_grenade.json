@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "blackhole:horizon_shard",
+    "minecraft:iron_ingot",
+    "minecraft:gunpowder",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "blackhole:singularity_grenade"
+  }
+}

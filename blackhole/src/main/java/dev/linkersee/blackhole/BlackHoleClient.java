@@ -43,6 +43,8 @@ public final class BlackHoleClient implements ClientModInitializer {
         IncineratorClient.register();
         HandLife.register();
         StoryClient.register();
+        GeigerClient.register();
+        EchoRenderer.register();
         Linkerseelib.register((signals, mixer, dt) -> {
             float amount = pull.update(pressure, dt);
             mixer.request(Channel.FOV_NARROWING, amount * 0.15f);

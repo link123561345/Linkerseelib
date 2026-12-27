@@ -45,6 +45,11 @@ public final class LabGear {
             .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
             .component(DataComponents.EQUIPPABLE, worn(EquipmentSlot.HEAD, "goggles")));
 
+    public static final Item GEIGER = item("geiger_counter", TipItem::new, new Item.Properties().stacksTo(1));
+    public static final Item SHARD = item("horizon_shard", TipItem::new, new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item GRENADE = item("singularity_grenade", GrenadeItem::new,
+            new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
+
     public static final SoundEvent SIREN = sound("siren");
     public static final SoundEvent TAPE_SOUND = sound("tape");
 
@@ -54,6 +59,7 @@ public final class LabGear {
     static void register() {
         sound("whisper");
         Contamination.register();
+        Singularities.register();
         LabStory.register();
     }
 

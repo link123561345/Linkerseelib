@@ -237,6 +237,20 @@ public final class TerminalBlockEntity extends BlockEntity {
         BlockPos plate = age < 90 && ready.contains(emitters.getFirst()) ? emitters.getFirst() : ready.get(random.nextInt(ready.size()));
         BlackHoleMod.spawn(level, Vec3.atCenterOf(plate).add(0, 2, 0), 0.4f + random.nextFloat() * 0.08f,
                 age < 90 ? 600 : 360 + random.nextInt(200), false);
+        // Sometimes something comes through with it.
+        if (age >= 90 && random.nextInt(4) == 0) answer(level, plate);
+    }
+
+    private void answer(ServerLevel level, BlockPos plate) {
+        if (level.getEntitiesOfClass(Echo.class, new AABB(plate).inflate(32, 8, 32)).size() >= 2) return;
+        var random = level.getRandom();
+        for (int attempt = 0; attempt < 8; attempt++) {
+            BlockPos at = plate.offset(random.nextInt(9) - 4, 1, random.nextInt(9) - 4);
+            if (level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty()) continue;
+            if (!level.noCollision(LabMobs.ECHO.getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(at)))) continue;
+            LabMobs.spawn(level, LabMobs.ECHO, at);
+            return;
+        }
     }
 
     private void finish(ServerLevel level) {

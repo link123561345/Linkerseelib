@@ -17,7 +17,7 @@
   "block.blackhole.poster": "Torn Poster",
   "item.blackhole.hole_artifact": "Hole Artifact",
   "item.blackhole.hole_artifact.tip1": "Something inside is still turning.",
-  "item.blackhole.hole_artifact.tip2": "Its time has not come yet.",
+  "item.blackhole.hole_artifact.tip2": "Its time has come.",
   "itemGroup.blackhole": "Laboratory: Items",
   "advancement.blackhole.new_world.description": "Destroy the data centre and stop the experiment",
   "blackhole.terminal.start": "[SYSTEM] Experiment resumed. Singularities forming!",
@@ -224,5 +224,16 @@
   "block.blackhole.potted_silver_edelweiss": "Potted Silver Edelweiss",
   "block.blackhole.potted_sunburst_zinnia": "Potted Sunburst Zinnia",
   "blackhole.too_many": "Too many black holes",
-  "advancement.blackhole.new_world.title": "New World"
+  "advancement.blackhole.new_world.title": "New World",
+  "item.blackhole.geiger_counter": "Geiger Counter",
+  "item.blackhole.geiger_counter.tip": "Hold it: it clicks and points at whatever is wrong nearby.",
+  "item.blackhole.horizon_shard": "Horizon Shard",
+  "item.blackhole.horizon_shard.tip": "What is left of an echo. It is still pulling at something.",
+  "item.blackhole.singularity_grenade": "Singularity Grenade",
+  "item.blackhole.singularity_grenade.tip": "Opens a small black hole for a few seconds. Do not drop it at your feet.",
+  "entity.blackhole.echo": "Echo",
+  "entity.blackhole.echo.description": "Something answered from the other side. It moves only while nobody is looking.",
+  "item.blackhole.echo_spawn_egg": "Echo Spawn Egg",
+  "blackhole.geiger": "Geiger %s µSv/h",
+  "item.blackhole.hole_artifact.tip3": "Use: throw a singularity. Crouch and use: push everything away."
 }

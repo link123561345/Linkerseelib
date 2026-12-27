@@ -33,6 +33,13 @@ Creative mode has two tabs: **Laboratory: Blocks** and **Laboratory: Items**. Th
 - **Gas Canister**: two iron ingots, coal and gunpowder, or a drop from staff (about one in three). Staff never use up fuel; each burner starts with 5 to 78%.
 - **Ending**: when the last data hall falls, the camera climbs out to the surface and a huge black hole takes the top layer of ground within 18 blocks of the hatch. This is permanent and covers soil, grass, sand, gravel, snow and leaves, including any you placed yourself. It plays for players within 500 blocks of the last server to fall. Those more than 96 blocks from the hatch see the camera rise over their own head and the hole open in the laboratory's direction. Preview: `/blackhole finale` (operators only; it really removes the ground).
 
+## The other side (7.4)
+
+- **Echo**: something that answers from a hole during the experiment. It moves and strikes only while no player is looking at it. It leaves a horizon shard.
+- **Geiger counter**: held in either hand it clicks, shows a reading and points to the nearest hole or echo. Found beside the hazard suit, or crafted: iron ingot, copper ingot, redstone, glass pane.
+- **Singularity grenade**: horizon shard, iron ingot, gunpowder, redstone. Opens a small hole for five seconds; it does not break blocks.
+- **Hole Artifact**: use to throw a singularity (30 s cooldown); crouch and use to push away everything within 6 blocks.
+
 ## Polish (7.3)
 
 Ukrainian (`uk_ua`) throughout; repainted textures (the flowers are the author's own and untouched); moving screens, server lights, emitter, reactor, wash pad, tanks and locks; new poses for the staff and the head scientist; small movements for things held in the hand; dropped items are no longer destroyed by holes.

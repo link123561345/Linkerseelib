@@ -491,7 +491,7 @@ public final class LabBuilder {
             switch (placed.prop()) {
                 case BLUE_CARD -> keep(dx, dz, LabGear.BLUE_CARD);
                 case YELLOW_CARD -> keep(dx, dz, LabGear.YELLOW_CARD);
-                case SUIT -> keep(dx, dz, LabGear.SUIT);
+                case SUIT -> keep(dx, dz, LabGear.SUIT, LabGear.GEIGER);
                 case NOTE -> {
                     set(dx, 1, dz, LabGear.NOTE.defaultBlockState().setValue(NoteBlock.NUMBER, placed.number()));
                     if (placed.number() >= 4) {
@@ -524,11 +524,11 @@ public final class LabBuilder {
         }
     }
 
-    private void keep(int dx, int dz, net.minecraft.world.item.Item item) {
+    private void keep(int dx, int dz, net.minecraft.world.item.Item... items) {
         set(dx, 1, dz, Blocks.CHEST);
         BlockPos pos = canvas.at(dx, 1, dz);
         if (canvas.owns(pos) && canvas.level().getBlockEntity(pos) instanceof RandomizableContainerBlockEntity box) {
-            box.setItem(13, new net.minecraft.world.item.ItemStack(item));
+            for (int i = 0; i < items.length; i++) box.setItem(13 + i, new net.minecraft.world.item.ItemStack(items[i]));
         }
     }
 

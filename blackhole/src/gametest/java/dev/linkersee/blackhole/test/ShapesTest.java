@@ -73,7 +73,7 @@ public class ShapesTest implements FabricClientGameTest {
             context.waitTicks(10);
             context.runOnClient(client -> {
                 size("lab_blocks", 50 + BASES.length * KINDS.length);
-                size("lab", 13);
+                size("lab", 17);
             });
             context.takeScreenshot("s3_inventory");
             context.runOnClient(client -> client.gui.setScreen(null));
